@@ -1,6 +1,6 @@
 # Установка (Linux с systemd):
 #   sudo useradd --system --home /opt/nakryvaem --shell /usr/sbin/nologin nakryvaem
-#   sudo git clone https://github.com/makdinoven/nakryvaem /opt/nakryvaem
+#   sudo git clone https://github.com/makdinoven/new-year-table /opt/nakryvaem
 #   sudo mkdir -p /var/lib/nakryvaem && sudo chown nakryvaem: /var/lib/nakryvaem
 #   sudo cp /opt/nakryvaem/deploy/systemd/nakryvaem.service /etc/systemd/system/
 #   sudo systemctl daemon-reload && sudo systemctl enable --now nakryvaem

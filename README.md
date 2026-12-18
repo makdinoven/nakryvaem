@@ -34,7 +34,7 @@
 ### Linux-сервер одной командой
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/makdinoven/nakryvaem/main/deploy/linux/install.sh | sudo bash -s -- --domain stol.example.com
+curl -fsSL https://raw.githubusercontent.com/makdinoven/new-year-table/main/deploy/linux/install.sh | sudo bash -s -- --domain stol.example.com
 ```
 
 Скрипт поставит службу systemd, при необходимости свой Node.js, а с `--domain` ещё и Caddy с HTTPS-сертификатом. Без домена используйте `--lan`. Обновление — та же команда. Все параметры описаны в [docs/self-hosting.md](docs/self-hosting.md#linux-одной-командой).
@@ -44,13 +44,13 @@ curl -fsSL https://raw.githubusercontent.com/makdinoven/nakryvaem/main/deploy/li
 ```bash
 docker run -d --name nakryvaem --restart unless-stopped \
   -p 8787:8787 -v nakryvaem-data:/data \
-  ghcr.io/makdinoven/nakryvaem:latest
+  ghcr.io/makdinoven/new-year-table:latest
 ```
 
 Откройте http://localhost:8787. Вариант через Docker Compose:
 
 ```bash
-git clone https://github.com/makdinoven/nakryvaem && cd nakryvaem
+git clone https://github.com/makdinoven/new-year-table && cd new-year-table
 docker compose up -d
 ```
 
@@ -59,7 +59,7 @@ docker compose up -d
 Нужен Node.js 18 или новее.
 
 ```bash
-git clone https://github.com/makdinoven/nakryvaem && cd nakryvaem
+git clone https://github.com/makdinoven/new-year-table && cd new-year-table
 npm start
 ```
 
@@ -76,8 +76,8 @@ powershell -ExecutionPolicy Bypass -File deploy\windows\install-autostart.ps1
 Установите [Node.js](https://nodejs.org) (или `brew install node`), положите проект в домашнюю папку и дважды щёлкните `deploy/macos/run-server.command`. Фоновая служба с автозапуском (launchd):
 
 ```bash
-git clone https://github.com/makdinoven/nakryvaem ~/nakryvaem
-~/nakryvaem/deploy/macos/install-autostart.sh --lan --keep-awake
+git clone https://github.com/makdinoven/new-year-table ~/new-year-table
+~/new-year-table/deploy/macos/install-autostart.sh --lan --keep-awake
 ```
 
 Подробнее, в том числе про сон, брандмауэр и Gatekeeper: [docs/self-hosting.md#macos](docs/self-hosting.md#macos).

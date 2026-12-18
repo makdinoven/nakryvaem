@@ -5,7 +5,7 @@
 ## Запуск для разработки
 
 ```bash
-git clone https://github.com/makdinoven/nakryvaem && cd nakryvaem
+git clone https://github.com/makdinoven/new-year-table && cd new-year-table
 npm run demo    # демо-голоса, чтобы стол не был пустым
 npm run dev     # http://127.0.0.1:8787, перезапуск при изменении server.js
 npm test

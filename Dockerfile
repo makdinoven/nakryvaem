@@ -3,7 +3,7 @@ FROM node:25-alpine
 
 LABEL org.opencontainers.image.title="nakryvaem" \
       org.opencontainers.image.description="Голосование гостей за меню праздничного стола" \
-      org.opencontainers.image.source="https://github.com/makdinoven/nakryvaem" \
+      org.opencontainers.image.source="https://github.com/makdinoven/new-year-table" \
       org.opencontainers.image.licenses="MIT"
 
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=8787 DATA_DIR=/data CONFIG_DIR=/app/config PUID=1000 PGID=1000

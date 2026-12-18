@@ -1,4 +1,4 @@
-# Render Blueprint: https://render.com/deploy?repo=https://github.com/makdinoven/nakryvaem
+# Render Blueprint: https://render.com/deploy?repo=https://github.com/makdinoven/new-year-table
 # Диск нужен, чтобы голоса не пропадали при перезапуске (диски есть только на платных тарифах).
 services:
   - type: web
