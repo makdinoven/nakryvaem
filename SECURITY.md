@@ -1,7 +1,7 @@
 # Безопасность / Security
 
 Если вы нашли уязвимость, **не открывайте публичный issue**. Сообщите о ней приватно через
-[GitHub Security Advisories](https://github.com/makdinoven/nakryvaem/security/advisories/new).
+[GitHub Security Advisories](https://github.com/makdinoven/new-year-table/security/advisories/new).
 Мы постараемся ответить в течение недели.
 
 Please report vulnerabilities privately via GitHub Security Advisories (link above), not via public issues.

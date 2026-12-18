@@ -77,7 +77,7 @@ case "$ROOT/" in
 macOS не пускает фоновые службы в «Рабочий стол», «Документы», «Загрузки» и iCloud Drive.
 Перенесите папку, например:
 
-  mv "$ROOT" ~/nakryvaem && ~/nakryvaem/deploy/macos/install-autostart.sh
+  mv "$ROOT" ~/new-year-table && ~/new-year-table/deploy/macos/install-autostart.sh
 
 (Если вы дали node полный доступ к диску, добавьте --force.)
 EOF

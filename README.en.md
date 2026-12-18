@@ -29,17 +29,17 @@ No sign-up and no dependencies: one Node.js server file and one page. Runs on Wi
 
 ```bash
 # Linux server, one command (systemd + Caddy with HTTPS); use --lan instead of --domain for a home network
-curl -fsSL https://raw.githubusercontent.com/makdinoven/nakryvaem/main/deploy/linux/install.sh | sudo bash -s -- --domain party.example.com --lang en
+curl -fsSL https://raw.githubusercontent.com/makdinoven/new-year-table/main/deploy/linux/install.sh | sudo bash -s -- --domain party.example.com --lang en
 
 # Docker (English UI and menu)
 docker run -d --name nakryvaem --restart unless-stopped \
-  -p 8787:8787 -v nakryvaem-data:/data -e MENU=en ghcr.io/makdinoven/nakryvaem:latest
+  -p 8787:8787 -v nakryvaem-data:/data -e MENU=en ghcr.io/makdinoven/new-year-table:latest
 
 # or Docker Compose
-git clone https://github.com/makdinoven/nakryvaem && cd nakryvaem && docker compose up -d
+git clone https://github.com/makdinoven/new-year-table && cd new-year-table && docker compose up -d
 
 # or plain Node.js 18+
-git clone https://github.com/makdinoven/nakryvaem && cd nakryvaem && npm start
+git clone https://github.com/makdinoven/new-year-table && cd new-year-table && npm start
 ```
 
 Open http://localhost:8787. Run `npm run demo` to fill the table with 12 fictional guests.
@@ -49,8 +49,8 @@ On **Windows**, install Node.js and double-click `deploy\windows\run-server.cmd`
 On **macOS**, put the project in your home folder (not Downloads/Documents/Desktop: background services can't read those), then double-click `deploy/macos/run-server.command`, or install a launchd service that starts on login:
 
 ```bash
-git clone https://github.com/makdinoven/nakryvaem ~/nakryvaem
-~/nakryvaem/deploy/macos/install-autostart.sh --lan --keep-awake   # --status, --remove, --port, --admin-token
+git clone https://github.com/makdinoven/new-year-table ~/new-year-table
+~/new-year-table/deploy/macos/install-autostart.sh --lan --keep-awake   # --status, --remove, --port, --admin-token
 ```
 
 ## Exposing it to guests

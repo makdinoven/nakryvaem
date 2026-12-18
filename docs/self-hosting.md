@@ -26,10 +26,10 @@
 
 ```bash
 # сайт по https://ваш-домен (A-запись домена должна смотреть на этот сервер)
-curl -fsSL https://raw.githubusercontent.com/makdinoven/nakryvaem/main/deploy/linux/install.sh | sudo bash -s -- --domain stol.example.com
+curl -fsSL https://raw.githubusercontent.com/makdinoven/new-year-table/main/deploy/linux/install.sh | sudo bash -s -- --domain stol.example.com
 
 # или только для домашней сети, без домена
-curl -fsSL https://raw.githubusercontent.com/makdinoven/nakryvaem/main/deploy/linux/install.sh | sudo bash -s -- --lan
+curl -fsSL https://raw.githubusercontent.com/makdinoven/new-year-table/main/deploy/linux/install.sh | sudo bash -s -- --lan
 ```
 
 Скрипт [`deploy/linux/install.sh`](../deploy/linux/install.sh) делает следующее:
@@ -66,7 +66,7 @@ docker run -d --name nakryvaem --restart unless-stopped \
   -p 8787:8787 \
   -v nakryvaem-data:/data \
   -e ADMIN_TOKEN=придумайте-длинный-токен \
-  ghcr.io/makdinoven/nakryvaem:latest
+  ghcr.io/makdinoven/new-year-table:latest
 ```
 
 - Голоса хранятся в томе `nakryvaem-data` (`/data/votes.json` внутри контейнера).
@@ -90,8 +90,8 @@ docker compose logs -f
 ## Node.js напрямую
 
 ```bash
-git clone https://github.com/makdinoven/nakryvaem
-cd nakryvaem
+git clone https://github.com/makdinoven/new-year-table
+cd new-year-table
 npm start                          # http://127.0.0.1:8787
 PORT=3000 HOST=0.0.0.0 npm start   # другой порт, доступ из сети
 ```
@@ -121,22 +121,22 @@ PORT=3000 HOST=0.0.0.0 npm start   # другой порт, доступ из с
 2. Скачайте проект и положите его **в домашнюю папку**, а не в «Загрузки» или «Документы»:
 
    ```bash
-   git clone https://github.com/makdinoven/nakryvaem ~/nakryvaem
+   git clone https://github.com/makdinoven/new-year-table ~/new-year-table
    ```
 
-   Без git: Code → Download ZIP, распакуйте и перенесите папку в `~/nakryvaem`.
+   Без git: Code → Download ZIP, распакуйте и перенесите папку в `~/new-year-table`.
 
 ### Запуск двойным щелчком
 
 Откройте в Finder `deploy/macos/run-server.command`. Запустится Терминал, а сайт откроется в браузере. Пока окно открыто, сервер работает.
 
 > При первом запуске macOS может написать, что не может проверить разработчика. Щёлкните по файлу правой кнопкой → «Открыть» → «Открыть». Если файл скачан в ZIP и не запускается, снимите карантин и права выполнения командой
-> `xattr -dr com.apple.quarantine ~/nakryvaem && chmod +x ~/nakryvaem/deploy/macos/*.command ~/nakryvaem/deploy/macos/*.sh`.
+> `xattr -dr com.apple.quarantine ~/new-year-table && chmod +x ~/new-year-table/deploy/macos/*.command ~/new-year-table/deploy/macos/*.sh`.
 
 ### Фоновая служба с автозапуском
 
 ```bash
-~/nakryvaem/deploy/macos/install-autostart.sh
+~/new-year-table/deploy/macos/install-autostart.sh
 ```
 
 Скрипт создаёт службу launchd (`~/Library/LaunchAgents/com.nakryvaem.server.plist`). Она запускается при входе в систему и перезапускается при сбое. Лог пишется в `data/server.log`.
@@ -178,7 +178,7 @@ brew install cloudflared
 
 ```bash
 sudo useradd --system --home /opt/nakryvaem --shell /usr/sbin/nologin nakryvaem
-sudo git clone https://github.com/makdinoven/nakryvaem /opt/nakryvaem
+sudo git clone https://github.com/makdinoven/new-year-table /opt/nakryvaem
 sudo mkdir -p /var/lib/nakryvaem && sudo chown nakryvaem: /var/lib/nakryvaem
 sudo cp /opt/nakryvaem/deploy/systemd/nakryvaem.service /etc/systemd/system/
 sudo systemctl daemon-reload
@@ -194,7 +194,7 @@ journalctl -u nakryvaem -f
 
 ```bash
 wget -O /boot/config/plugins/dockerMan/templates-user/my-nakryvaem.xml \
-  https://raw.githubusercontent.com/makdinoven/nakryvaem/main/deploy/unraid/nakryvaem.xml
+  https://raw.githubusercontent.com/makdinoven/new-year-table/main/deploy/unraid/nakryvaem.xml
 ```
 
 Затем откройте Docker → Add Container → Template → **nakryvaem**, проверьте порт и папку (`/mnt/user/appdata/nakryvaem`) и нажмите Apply.

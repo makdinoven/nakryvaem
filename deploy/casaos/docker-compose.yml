@@ -3,7 +3,7 @@
 name: nakryvaem
 services:
   nakryvaem:
-    image: ghcr.io/makdinoven/nakryvaem:latest
+    image: ghcr.io/makdinoven/new-year-table:latest
     container_name: nakryvaem
     network_mode: bridge
     restart: unless-stopped
@@ -63,12 +63,12 @@ x-casaos:
   author: makdinoven
   developer: makdinoven
   category: Home
-  icon: https://cdn.jsdelivr.net/gh/makdinoven/nakryvaem@main/public/img/icon.svg
-  thumbnail: https://cdn.jsdelivr.net/gh/makdinoven/nakryvaem@main/docs/screenshots/desktop-table.png
+  icon: https://cdn.jsdelivr.net/gh/makdinoven/new-year-table@main/public/img/icon.svg
+  thumbnail: https://cdn.jsdelivr.net/gh/makdinoven/new-year-table@main/docs/screenshots/desktop-table.png
   screenshot_link:
-    - https://cdn.jsdelivr.net/gh/makdinoven/nakryvaem@main/docs/screenshots/desktop-table.png
-    - https://cdn.jsdelivr.net/gh/makdinoven/nakryvaem@main/docs/screenshots/mobile-category.png
-    - https://cdn.jsdelivr.net/gh/makdinoven/nakryvaem@main/docs/screenshots/desktop-results.png
+    - https://cdn.jsdelivr.net/gh/makdinoven/new-year-table@main/docs/screenshots/desktop-table.png
+    - https://cdn.jsdelivr.net/gh/makdinoven/new-year-table@main/docs/screenshots/mobile-category.png
+    - https://cdn.jsdelivr.net/gh/makdinoven/new-year-table@main/docs/screenshots/desktop-results.png
   title:
     en_US: Nakryvaem
     ru_RU: Накрываем!
@@ -79,7 +79,7 @@ x-casaos:
     en_US: "Send friends a link: everyone picks dishes per category, and an illustrated table fills up with the leaders in real time. No accounts, no database."
     ru_RU: "Отправьте гостям ссылку: каждый выбирает блюда по категориям, а нарисованный стол заполняется лидерами в реальном времени. Без регистрации и базы данных."
   tips: {}
-  version: "1.2.0"
-  website: https://github.com/makdinoven/nakryvaem
-  repo: https://github.com/makdinoven/nakryvaem
-  support: https://github.com/makdinoven/nakryvaem/issues
+  version: "1.2.1"
+  website: https://github.com/makdinoven/new-year-table
+  repo: https://github.com/makdinoven/new-year-table
+  support: https://github.com/makdinoven/new-year-table/issues

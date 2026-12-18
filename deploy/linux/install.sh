@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # «Накрываем!» — установка на Linux одной командой (Debian/Ubuntu, Fedora/RHEL, Arch, openSUSE и др. с systemd).
 #
-#   curl -fsSL https://raw.githubusercontent.com/makdinoven/nakryvaem/main/deploy/linux/install.sh | sudo bash
+#   curl -fsSL https://raw.githubusercontent.com/makdinoven/new-year-table/main/deploy/linux/install.sh | sudo bash
 #   curl -fsSL …/install.sh | sudo bash -s -- --domain stol.example.com     # + HTTPS через Caddy
 #
 # Параметры:
@@ -24,7 +24,7 @@
 set -euo pipefail
 
 main() {
-  REPO="makdinoven/nakryvaem"
+  REPO="makdinoven/new-year-table"
   PREFIX="/opt/nakryvaem"
   DATA="/var/lib/nakryvaem"
   ETC="/etc/nakryvaem"
@@ -90,7 +90,7 @@ main() {
   summary
 }
 
-usage() { sed -n '2,24p' "$0" 2>/dev/null | sed 's/^# \{0,1\}//' || echo "См. https://github.com/makdinoven/nakryvaem/blob/main/docs/self-hosting.md"; }
+usage() { sed -n '2,24p' "$0" 2>/dev/null | sed 's/^# \{0,1\}//' || echo "См. https://github.com/makdinoven/new-year-table/blob/main/docs/self-hosting.md"; }
 say() { printf '%s\n' "$*"; }
 step() { printf '\n\033[1;32m==>\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33mВнимание:\033[0m %s\n' "$*" >&2; }
