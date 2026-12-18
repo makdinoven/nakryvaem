@@ -57,7 +57,8 @@ fi
 
 if [ "$ACTION" = "status" ]; then
   if launchctl print "$DOMAIN/$LABEL" >/dev/null 2>&1; then
-    launchctl print "$DOMAIN/$LABEL" | grep -E '^[[:space:]]*(state|pid|last exit code) =' || true
+    # только поля верхнего уровня (одна табуляция в начале строки)
+    launchctl print "$DOMAIN/$LABEL" | grep -E "^$(printf '\t')(state|pid|last exit code) =" || true
   else
     echo "Служба не установлена."
   fi
