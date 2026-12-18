@@ -1,4 +1,4 @@
-# Nakryvaem! 🎄
+# New Year Table 🎄
 
 **Let your guests vote on the party menu.** Send friends a link; everyone picks salads, mains, starters and dessert, and the illustrated table on the home page fills up with the leading dishes in real time.
 
@@ -32,8 +32,8 @@ No sign-up and no dependencies: one Node.js server file and one page. Runs on Wi
 curl -fsSL https://raw.githubusercontent.com/makdinoven/new-year-table/main/deploy/linux/install.sh | sudo bash -s -- --domain party.example.com --lang en
 
 # Docker (English UI and menu)
-docker run -d --name nakryvaem --restart unless-stopped \
-  -p 8787:8787 -v nakryvaem-data:/data -e MENU=en ghcr.io/makdinoven/new-year-table:latest
+docker run -d --name new-year-table --restart unless-stopped \
+  -p 8787:8787 -v new-year-table-data:/data -e MENU=en ghcr.io/makdinoven/new-year-table:latest
 
 # or Docker Compose
 git clone https://github.com/makdinoven/new-year-table && cd new-year-table && docker compose up -d

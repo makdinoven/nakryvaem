@@ -5,7 +5,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nakryvaem-'));
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'new-year-table-'));
 process.env.DATA_DIR = dir;
 process.env.ADMIN_TOKEN = 'secret-token';
 process.env.RATE_LIMIT = '1000';

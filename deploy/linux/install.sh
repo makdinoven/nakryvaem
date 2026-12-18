@@ -14,23 +14,23 @@
 #   --admin-token TOKEN  свой токен админ-API (по умолчанию генерируется)
 #   --version REF        тег или ветка (по умолчанию последний релиз)
 #   --source DIR         ставить из локальной папки, а не скачивать с GitHub
-#   --bundled-node       всегда ставить свой Node.js в /opt/nakryvaem/node
+#   --bundled-node       всегда ставить свой Node.js в /opt/new-year-table/node
 #   --uninstall          удалить службу и программу (голоса и настройки остаются)
 #   --purge              вместе с --uninstall: удалить и голоса, и настройки
 #
-# Повторный запуск обновляет программу; голоса (/var/lib/nakryvaem) и настройки (/etc/nakryvaem) сохраняются.
+# Повторный запуск обновляет программу; голоса (/var/lib/new-year-table) и настройки (/etc/new-year-table) сохраняются.
 # Параметры, переданные явно при повторном запуске, перезаписывают прежние.
 
 set -euo pipefail
 
 main() {
   REPO="makdinoven/new-year-table"
-  PREFIX="/opt/nakryvaem"
-  DATA="/var/lib/nakryvaem"
-  ETC="/etc/nakryvaem"
-  ENVF="$ETC/nakryvaem.env"
-  UNIT="/etc/systemd/system/nakryvaem.service"
-  SVC_USER="nakryvaem"
+  PREFIX="/opt/new-year-table"
+  DATA="/var/lib/new-year-table"
+  ETC="/etc/new-year-table"
+  ENVF="$ETC/new-year-table.env"
+  UNIT="/etc/systemd/system/new-year-table.service"
+  SVC_USER="new-year-table"
   NODE_LINE="22"   # LTS-ветка для встроенного Node.js
 
   DOMAIN="" EMAIL="" LAN="" PORT="" STORAGE="" LANG_UI="" ADMIN="" REF="" SOURCE="" BUNDLED=0 ACTION=install PURGE=0
@@ -81,9 +81,9 @@ main() {
 
   step "Запуск службы"
   systemctl daemon-reload
-  systemctl enable nakryvaem >/dev/null 2>&1
-  systemctl restart nakryvaem
-  wait_health "http://127.0.0.1:$PORT/api/health" || { journalctl -u nakryvaem -n 30 --no-pager >&2 || true; die "сервер не отвечает"; }
+  systemctl enable new-year-table >/dev/null 2>&1
+  systemctl restart new-year-table
+  wait_health "http://127.0.0.1:$PORT/api/health" || { journalctl -u new-year-table -n 30 --no-pager >&2 || true; die "сервер не отвечает"; }
 
   if [ -n "$DOMAIN" ]; then install_caddy; fi
   open_firewall
@@ -111,7 +111,7 @@ pkg_install() {
 }
 need() { command -v "$1" >/dev/null || { step "Ставлю $2"; pkg_install "$2" || die "установите $2 вручную"; }; }
 
-# прежние настройки из /etc/nakryvaem/nakryvaem.env
+# прежние настройки из /etc/new-year-table/new-year-table.env
 load_env() {
   CUR_PORT="" CUR_STORAGE="" CUR_TOKEN="" CUR_HOST="" CUR_MENU="" CUR_TRUST=""
   [ -f "$ENVF" ] || return 0
@@ -199,7 +199,7 @@ write_env() {
   HOST_OUT="$host"
   umask 027
   cat > "$ENVF" <<EOF
-# «Накрываем!» — настройки. После правки: sudo systemctl restart nakryvaem
+# «Накрываем!» — настройки. После правки: sudo systemctl restart new-year-table
 HOST=$host
 PORT=$PORT
 DATA_DIR=$DATA
@@ -220,7 +220,7 @@ EOF
 write_unit() {
   cat > "$UNIT" <<EOF
 [Unit]
-Description=Nakryvaem — голосование за праздничное меню
+Description=New Year Table — голосование за праздничное меню
 Documentation=https://github.com/$REPO
 After=network.target
 
@@ -271,8 +271,8 @@ install_caddy() {
     echo "# «Накрываем!» — создано deploy/linux/install.sh"
     [ -n "$EMAIL" ] && printf '{\n\temail %s\n}\n' "$EMAIL"
     printf '%s {\n\tencode zstd gzip\n\treverse_proxy 127.0.0.1:%s\n}\n' "$DOMAIN" "$PORT"
-  } > /etc/caddy/nakryvaem.caddy
-  grep -q '^import nakryvaem.caddy' /etc/caddy/Caddyfile || printf '\nimport nakryvaem.caddy\n' >> /etc/caddy/Caddyfile
+  } > /etc/caddy/new-year-table.caddy
+  grep -q '^import new-year-table.caddy' /etc/caddy/Caddyfile || printf '\nimport new-year-table.caddy\n' >> /etc/caddy/Caddyfile
   caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 || {
     caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >&2 || true
     die "конфиг Caddy не прошёл проверку (/etc/caddy/Caddyfile)"; }
@@ -306,8 +306,8 @@ $(printf '\033[1;32m')Готово!$(printf '\033[0m') «Накрываем!» $
   Настройки:    $ENVF
   Node.js:      $("$NODE" -v) ($NODE)
 
-  Логи:         journalctl -u nakryvaem -f
-  Перезапуск:   sudo systemctl restart nakryvaem
+  Логи:         journalctl -u new-year-table -f
+  Перезапуск:   sudo systemctl restart new-year-table
   Обновить:     запустите эту же команду установки ещё раз
   Удалить:      curl -fsSL https://raw.githubusercontent.com/$REPO/main/deploy/linux/install.sh | sudo bash -s -- --uninstall
 EOF
@@ -315,12 +315,12 @@ EOF
 
 uninstall() {
   step "Удаляю «Накрываем!»"
-  systemctl disable --now nakryvaem >/dev/null 2>&1 || true
+  systemctl disable --now new-year-table >/dev/null 2>&1 || true
   rm -f "$UNIT"; systemctl daemon-reload
   rm -rf "$PREFIX"
-  if [ -f /etc/caddy/nakryvaem.caddy ]; then
-    rm -f /etc/caddy/nakryvaem.caddy
-    sed -i '/^import nakryvaem.caddy$/d' /etc/caddy/Caddyfile 2>/dev/null || true
+  if [ -f /etc/caddy/new-year-table.caddy ]; then
+    rm -f /etc/caddy/new-year-table.caddy
+    sed -i '/^import new-year-table.caddy$/d' /etc/caddy/Caddyfile 2>/dev/null || true
     systemctl reload caddy >/dev/null 2>&1 || true
     say "Сайт убран из Caddy (сам Caddy остался)."
   fi

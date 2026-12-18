@@ -4,7 +4,7 @@
 param([switch]$Remove)
 $ErrorActionPreference = 'Stop'
 $startup = [Environment]::GetFolderPath('Startup')
-$vbs = Join-Path $startup 'nakryvaem-server.vbs'
+$vbs = Join-Path $startup 'new-year-table-server.vbs'
 if ($Remove) {
   if (Test-Path $vbs) { Remove-Item $vbs; Write-Host "Автозапуск удалён: $vbs" } else { Write-Host 'Автозапуск не был настроен' }
   return

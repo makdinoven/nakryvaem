@@ -34,10 +34,10 @@ curl -fsSL https://raw.githubusercontent.com/makdinoven/new-year-table/main/depl
 
 Скрипт [`deploy/linux/install.sh`](../deploy/linux/install.sh) делает следующее:
 
-1. Скачивает последний релиз в `/opt/nakryvaem/app`.
-2. Если подходящего Node.js в системе нет, ставит официальную сборку Node.js 22 LTS в `/opt/nakryvaem/node` и проверяет контрольную сумму. Системный Node при этом не трогается.
-3. Создаёт пользователя `nakryvaem` и службу systemd в песочнице. Голоса хранятся в `/var/lib/nakryvaem`, настройки в `/etc/nakryvaem/nakryvaem.env`. Админ-токен генерируется автоматически.
-4. С `--domain` ставит Caddy из официального репозитория и получает HTTPS-сертификат. Если Caddy уже стоит и обслуживает другие сайты, они не пострадают: сайт добавляется отдельным файлом `/etc/caddy/nakryvaem.caddy`.
+1. Скачивает последний релиз в `/opt/new-year-table/app`.
+2. Если подходящего Node.js в системе нет, ставит официальную сборку Node.js 22 LTS в `/opt/new-year-table/node` и проверяет контрольную сумму. Системный Node при этом не трогается.
+3. Создаёт пользователя `new-year-table` и службу systemd в песочнице. Голоса хранятся в `/var/lib/new-year-table`, настройки в `/etc/new-year-table/new-year-table.env`. Админ-токен генерируется автоматически.
+4. С `--domain` ставит Caddy из официального репозитория и получает HTTPS-сертификат. Если Caddy уже стоит и обслуживает другие сайты, они не пострадают: сайт добавляется отдельным файлом `/etc/caddy/new-year-table.caddy`.
 5. Открывает нужные порты в ufw или firewalld, если они включены.
 
 | Параметр | Что делает |
@@ -55,25 +55,25 @@ curl -fsSL https://raw.githubusercontent.com/makdinoven/new-year-table/main/depl
 
 Чтобы **обновиться**, запустите ту же команду ещё раз. Голоса, токен и прежние параметры сохранятся, а новые параметры перезапишут старые.
 
-После установки скрипт выводит адрес и админ-токен. Логи смотрите командой `journalctl -u nakryvaem -f`.
+После установки скрипт выводит адрес и админ-токен. Логи смотрите командой `journalctl -u new-year-table -f`.
 
 ## Docker
 
 Готовый образ публикуется в GitHub Container Registry для `linux/amd64` и `linux/arm64` (подходит для Raspberry Pi 4/5):
 
 ```bash
-docker run -d --name nakryvaem --restart unless-stopped \
+docker run -d --name new-year-table --restart unless-stopped \
   -p 8787:8787 \
-  -v nakryvaem-data:/data \
+  -v new-year-table-data:/data \
   -e ADMIN_TOKEN=придумайте-длинный-токен \
   ghcr.io/makdinoven/new-year-table:latest
 ```
 
-- Голоса хранятся в томе `nakryvaem-data` (`/data/votes.json` внутри контейнера).
+- Голоса хранятся в томе `new-year-table-data` (`/data/votes.json` внутри контейнера).
 - Чтобы подключить своё меню, смонтируйте папку с `menu.js` и `img/`: `-v ./my-config:/app/config:ro`. Подробнее в [menu.md](menu.md).
 - Язык: `-e MENU=en` включает английский интерфейс и меню, хранилище: `-e STORAGE=sqlite`.
-- **Права на папку.** Контейнер стартует от root только для того, чтобы отдать `/data` пользователю `PUID:PGID` (по умолчанию `1000:1000`), и сразу переключается на него. Поэтому можно монтировать папку хоста, созданную от root: `-v /srv/nakryvaem:/data`. На Unraid принято `-e PUID=99 -e PGID=100`. Если root вообще не нужен, запускайте с `--user 1000:1000` и томом, в который этот пользователь может писать.
-- Чтобы собрать образ самому, выполните `docker build -t nakryvaem .`.
+- **Права на папку.** Контейнер стартует от root только для того, чтобы отдать `/data` пользователю `PUID:PGID` (по умолчанию `1000:1000`), и сразу переключается на него. Поэтому можно монтировать папку хоста, созданную от root: `-v /srv/new-year-table:/data`. На Unraid принято `-e PUID=99 -e PGID=100`. Если root вообще не нужен, запускайте с `--user 1000:1000` и томом, в который этот пользователь может писать.
+- Чтобы собрать образ самому, выполните `docker build -t new-year-table .`.
 
 ## Docker Compose
 
@@ -101,7 +101,7 @@ PORT=3000 HOST=0.0.0.0 npm start   # другой порт, доступ из с
 ## Windows
 
 1. Установите Node.js LTS с https://nodejs.org.
-2. Скачайте репозиторий (Code → Download ZIP) и распакуйте его, например, в `C:\nakryvaem`.
+2. Скачайте репозиторий (Code → Download ZIP) и распакуйте его, например, в `C:\new-year-table`.
 3. Дважды щёлкните `deploy\windows\run-server.cmd`. Сервер запустится и будет перезапускаться при сбоях, лог пишется в `data\server.log`.
 4. Автозапуск при входе в Windows (без окна консоли):
 
@@ -139,7 +139,7 @@ PORT=3000 HOST=0.0.0.0 npm start   # другой порт, доступ из с
 ~/new-year-table/deploy/macos/install-autostart.sh
 ```
 
-Скрипт создаёт службу launchd (`~/Library/LaunchAgents/com.nakryvaem.server.plist`). Она запускается при входе в систему и перезапускается при сбое. Лог пишется в `data/server.log`.
+Скрипт создаёт службу launchd (`~/Library/LaunchAgents/com.new-year-table.server.plist`). Она запускается при входе в систему и перезапускается при сбое. Лог пишется в `data/server.log`.
 
 | Параметр | Что делает |
 |---|---|
@@ -177,27 +177,27 @@ brew install cloudflared
 Если не хотите запускать установщик, всё можно сделать руками:
 
 ```bash
-sudo useradd --system --home /opt/nakryvaem --shell /usr/sbin/nologin nakryvaem
-sudo git clone https://github.com/makdinoven/new-year-table /opt/nakryvaem
-sudo mkdir -p /var/lib/nakryvaem && sudo chown nakryvaem: /var/lib/nakryvaem
-sudo cp /opt/nakryvaem/deploy/systemd/nakryvaem.service /etc/systemd/system/
+sudo useradd --system --home /opt/new-year-table --shell /usr/sbin/nologin new-year-table
+sudo git clone https://github.com/makdinoven/new-year-table /opt/new-year-table
+sudo mkdir -p /var/lib/new-year-table && sudo chown new-year-table: /var/lib/new-year-table
+sudo cp /opt/new-year-table/deploy/systemd/new-year-table.service /etc/systemd/system/
 sudo systemctl daemon-reload
-sudo systemctl enable --now nakryvaem
-journalctl -u nakryvaem -f
+sudo systemctl enable --now new-year-table
+journalctl -u new-year-table -f
 ```
 
-Юнит [`nakryvaem.service`](../deploy/systemd/nakryvaem.service) запускает сервер в песочнице с правом записи только в `/var/lib/nakryvaem`. `ADMIN_TOKEN` задаётся в нём же или через `sudo systemctl edit nakryvaem`.
+Юнит [`new-year-table.service`](../deploy/systemd/new-year-table.service) запускает сервер в песочнице с правом записи только в `/var/lib/new-year-table`. `ADMIN_TOKEN` задаётся в нём же или через `sudo systemctl edit new-year-table`.
 
 ## Unraid
 
-Шаблон: [`deploy/unraid/nakryvaem.xml`](../deploy/unraid/nakryvaem.xml). Выполните в терминале Unraid (значок `>_` вверху справа):
+Шаблон: [`deploy/unraid/new-year-table.xml`](../deploy/unraid/new-year-table.xml). Выполните в терминале Unraid (значок `>_` вверху справа):
 
 ```bash
-wget -O /boot/config/plugins/dockerMan/templates-user/my-nakryvaem.xml \
-  https://raw.githubusercontent.com/makdinoven/new-year-table/main/deploy/unraid/nakryvaem.xml
+wget -O /boot/config/plugins/dockerMan/templates-user/my-new-year-table.xml \
+  https://raw.githubusercontent.com/makdinoven/new-year-table/main/deploy/unraid/new-year-table.xml
 ```
 
-Затем откройте Docker → Add Container → Template → **nakryvaem**, проверьте порт и папку (`/mnt/user/appdata/nakryvaem`) и нажмите Apply.
+Затем откройте Docker → Add Container → Template → **new-year-table**, проверьте порт и папку (`/mnt/user/appdata/new-year-table`) и нажмите Apply.
 
 В шаблоне можно выбрать язык (`ru`/`en`), хранилище (`json`/`sqlite`), задать админ-токен и, в расширенных настройках, папку со своим меню. `PUID`/`PGID` по умолчанию `99`/`100`, как принято на Unraid.
 
@@ -207,7 +207,7 @@ wget -O /boot/config/plugins/dockerMan/templates-user/my-nakryvaem.xml \
 
 1. Откройте CasaOS → значок **+** в разделе приложений → **Custom Install**.
 2. Нажмите **Import** справа вверху и вставьте содержимое файла (или загрузите сам файл).
-3. Нажмите **Install**. Приложение появится на главном экране с иконкой, голоса хранятся в `/DATA/AppData/nakryvaem/data`.
+3. Нажмите **Install**. Приложение появится на главном экране с иконкой, голоса хранятся в `/DATA/AppData/new-year-table/data`.
 
 Язык, админ-токен и хранилище меняются в настройках приложения: «⋯» → Settings → переменные `MENU`, `ADMIN_TOKEN`, `STORAGE`.
 
@@ -215,7 +215,7 @@ wget -O /boot/config/plugins/dockerMan/templates-user/my-nakryvaem.xml \
 
 [umbrelOS](https://umbrel.com) — операционная система для домашнего сервера (готовые устройства Umbrel Home или свой мини-ПК и Raspberry Pi) с магазином приложений, которые ставятся одной кнопкой. Сторонние приложения подключаются через **Community App Store**.
 
-Готовый магазин лежит в [`deploy/umbrel/`](../deploy/umbrel/). umbrelOS читает магазин только из корня отдельного git-репозитория, поэтому его содержимое нужно опубликовать отдельно (см. [README в этой папке](../deploy/umbrel/README.md)). После этого: App Store → «⋯» → Community App Stores → вставьте URL репозитория → Add → установите **Nakryvaem**.
+Готовый магазин лежит в [`deploy/umbrel/`](../deploy/umbrel/). umbrelOS читает магазин только из корня отдельного git-репозитория, поэтому его содержимое нужно опубликовать отдельно (см. [README в этой папке](../deploy/umbrel/README.md)). После этого: App Store → «⋯» → Community App Stores → вставьте URL репозитория → Add → установите **New Year Table**.
 
 Особенности версии для Umbrel:
 
@@ -234,7 +234,7 @@ stol.example.com {
 }
 ```
 
-**nginx:** конфиг [`deploy/nginx/nakryvaem.conf`](../deploy/nginx/nakryvaem.conf), сертификат получается через `sudo certbot --nginx -d stol.example.com`.
+**nginx:** конфиг [`deploy/nginx/new-year-table.conf`](../deploy/nginx/new-year-table.conf), сертификат получается через `sudo certbot --nginx -d stol.example.com`.
 
 ## Cloudflare Tunnel
 
@@ -242,14 +242,14 @@ stol.example.com {
 
 ```bash
 cloudflared tunnel login
-cloudflared tunnel create nakryvaem
-cloudflared tunnel route dns nakryvaem stol.example.com
+cloudflared tunnel create new-year-table
+cloudflared tunnel route dns new-year-table stol.example.com
 ```
 
 Положите [`deploy/cloudflared/config.example.yml`](../deploy/cloudflared/config.example.yml) в `~/.cloudflared/config.yml`, подставьте id туннеля и домен, затем выполните:
 
 ```bash
-cloudflared tunnel run nakryvaem      # проверить
+cloudflared tunnel run new-year-table      # проверить
 cloudflared service install           # запускать как службу
 ```
 

@@ -1,9 +1,9 @@
 # docker compose up -d   →   http://localhost:8787
 services:
-  nakryvaem:
+  new-year-table:
     image: ghcr.io/makdinoven/new-year-table:latest
     build: .
-    container_name: nakryvaem
+    container_name: new-year-table
     restart: unless-stopped
     ports:
       - "${PORT:-8787}:8787"
@@ -14,10 +14,10 @@ services:
       MENU: ${MENU:-ru}
       STORAGE: ${STORAGE:-json}
     volumes:
-      - nakryvaem-data:/data
+      - new-year-table-data:/data
       # Своё меню и фото: раскомментируйте и положите файлы в ./my-config
       # (menu.js и папку img/ — см. docs/menu.md)
       # - ./my-config:/app/config:ro
 
 volumes:
-  nakryvaem-data:
+  new-year-table-data:

@@ -26,10 +26,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: docker build -t nakryvaem:ci .
+      - run: docker build -t new-year-table:ci .
       - name: Smoke test
         run: |
-          docker run -d --name nk -p 8787:8787 nakryvaem:ci
+          docker run -d --name nk -p 8787:8787 new-year-table:ci
           for i in $(seq 1 20); do curl -fs http://127.0.0.1:8787/api/health && break; sleep 1; done
           curl -fs http://127.0.0.1:8787/ | grep -q config.js
           curl -fs -X POST -H 'Content-Type: application/json' \
@@ -38,7 +38,7 @@ jobs:
       - name: PUID/PGID и папка хоста, принадлежащая root (как на Unraid и CasaOS)
         run: |
           sudo mkdir -p /tmp/nk-host && sudo chown root:root /tmp/nk-host
-          docker run -d --name nk99 -p 8788:8787 -e PUID=99 -e PGID=100 -e MENU=en -e STORAGE=sqlite -v /tmp/nk-host:/data nakryvaem:ci
+          docker run -d --name nk99 -p 8788:8787 -e PUID=99 -e PGID=100 -e MENU=en -e STORAGE=sqlite -v /tmp/nk-host:/data new-year-table:ci
           for i in $(seq 1 20); do curl -fs http://127.0.0.1:8788/api/health && break; sleep 1; done
           curl -fs -X POST -H 'Content-Type: application/json' -d '{"id":"ci-guest-0099","name":"CI","picks":{}}' http://127.0.0.1:8788/api/vote
           test "$(stat -c %u:%g /tmp/nk-host/votes.db)" = "99:100"
@@ -47,7 +47,7 @@ jobs:
           curl -fs http://127.0.0.1:8788/config.js | grep -q "lang: 'en'"
       - name: Запуск без root (--user)
         run: |
-          docker run -d --name nkuser --user 1000:1000 -p 8789:8787 nakryvaem:ci
+          docker run -d --name nkuser --user 1000:1000 -p 8789:8787 new-year-table:ci
           for i in $(seq 1 20); do curl -fs http://127.0.0.1:8789/api/health && break; sleep 1; done
           curl -fs http://127.0.0.1:8789/api/health
 
@@ -76,7 +76,7 @@ jobs:
           curl -fs http://127.0.0.1:8790/api/health
           curl -fs -X POST -H 'Content-Type: application/json' \
             -d '{"id":"ci-mac-0001","name":"Mac","picks":{"salaty":["salaty-0~0"]}}' http://127.0.0.1:8790/api/vote
-          test "$(stat -f %Lp ~/Library/LaunchAgents/com.nakryvaem.server.plist)" = 600
+          test "$(stat -f %Lp ~/Library/LaunchAgents/com.new-year-table.server.plist)" = 600
           deploy/macos/install-autostart.sh --status
           pkill -f "node .*server.js"
           for i in $(seq 1 20); do curl -fs http://127.0.0.1:8790/api/health && break; sleep 1; done
@@ -86,7 +86,7 @@ jobs:
           deploy/macos/install-autostart.sh --remove
           sleep 2
           if curl -fs http://127.0.0.1:8790/api/health; then echo "служба не остановилась" && exit 1; fi
-          test ! -f ~/Library/LaunchAgents/com.nakryvaem.server.plist
+          test ! -f ~/Library/LaunchAgents/com.new-year-table.server.plist
       - if: failure()
         run: cat data/server.log || true
 
@@ -99,16 +99,16 @@ jobs:
       - name: Работает от своего пользователя и своего Node
         run: |
           curl -fs http://127.0.0.1:8788/api/health
-          systemctl show nakryvaem -p User -p ExecStart | tee /dev/stderr | grep -q /opt/nakryvaem/node/bin/node
-          ps -o user= -C node | grep -q nakryvaem
+          systemctl show new-year-table -p User -p ExecStart | tee /dev/stderr | grep -q /opt/new-year-table/node/bin/node
+          ps -o user= -C node | grep -q new-year-table
           curl -fs -X POST -H 'Content-Type: application/json' -d '{"id":"ci-linux-0001","name":"CI","picks":{}}' http://127.0.0.1:8788/api/vote
-          sudo test -f /var/lib/nakryvaem/votes.db
+          sudo test -f /var/lib/new-year-table/votes.db
       - name: Повторный запуск = обновление, настройки и голоса на месте
         run: |
           sudo deploy/linux/install.sh --source . --lang en
-          sudo grep -q '^PORT=8788' /etc/nakryvaem/nakryvaem.env
-          sudo grep -q '^STORAGE=sqlite' /etc/nakryvaem/nakryvaem.env
-          sudo grep -q '^ADMIN_TOKEN=ci-token' /etc/nakryvaem/nakryvaem.env
+          sudo grep -q '^PORT=8788' /etc/new-year-table/new-year-table.env
+          sudo grep -q '^STORAGE=sqlite' /etc/new-year-table/new-year-table.env
+          sudo grep -q '^ADMIN_TOKEN=ci-token' /etc/new-year-table/new-year-table.env
           curl -fs -H 'Authorization: Bearer ci-token' http://127.0.0.1:8788/api/admin/export | grep -q ci-linux-0001
           curl -fs http://127.0.0.1:8788/config.js | grep -q "lang: 'en'"
       - name: HTTPS через Caddy
@@ -116,17 +116,17 @@ jobs:
           sudo deploy/linux/install.sh --source . --domain localhost
           sleep 3
           curl -fsk https://localhost/api/health
-          sudo grep -q '^HOST=127.0.0.1' /etc/nakryvaem/nakryvaem.env
-          sudo grep -q '^TRUST_PROXY=true' /etc/nakryvaem/nakryvaem.env
+          sudo grep -q '^HOST=127.0.0.1' /etc/new-year-table/new-year-table.env
+          sudo grep -q '^TRUST_PROXY=true' /etc/new-year-table/new-year-table.env
       - name: Удаление
         run: |
           sudo deploy/linux/install.sh --uninstall
-          if systemctl is-active --quiet nakryvaem; then echo 'служба ещё работает'; exit 1; fi
-          test ! -d /opt/nakryvaem
-          sudo test -f /var/lib/nakryvaem/votes.db
+          if systemctl is-active --quiet new-year-table; then echo 'служба ещё работает'; exit 1; fi
+          test ! -d /opt/new-year-table
+          sudo test -f /var/lib/new-year-table/votes.db
           if curl -fsk https://localhost/api/health; then echo 'сайт ещё отвечает'; exit 1; fi
           sudo deploy/linux/install.sh --uninstall --purge
-          sudo test ! -d /var/lib/nakryvaem
-          if id nakryvaem; then echo 'пользователь не удалён'; exit 1; fi
+          sudo test ! -d /var/lib/new-year-table
+          if id new-year-table; then echo 'пользователь не удалён'; exit 1; fi
       - if: failure()
-        run: sudo journalctl -u nakryvaem -u caddy -n 80 --no-pager
+        run: sudo journalctl -u new-year-table -u caddy -n 80 --no-pager

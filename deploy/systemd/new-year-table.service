@@ -1,0 +1,32 @@
+# Установка (Linux с systemd):
+#   sudo useradd --system --home /opt/new-year-table --shell /usr/sbin/nologin new-year-table
+#   sudo git clone https://github.com/makdinoven/new-year-table /opt/new-year-table
+#   sudo mkdir -p /var/lib/new-year-table && sudo chown new-year-table: /var/lib/new-year-table
+#   sudo cp /opt/new-year-table/deploy/systemd/new-year-table.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now new-year-table
+[Unit]
+Description=New Year Table — голосование за праздничное меню
+After=network.target
+
+[Service]
+Type=simple
+User=new-year-table
+WorkingDirectory=/opt/new-year-table
+ExecStart=/usr/bin/env node /opt/new-year-table/server.js
+Environment=HOST=127.0.0.1
+Environment=PORT=8787
+Environment=DATA_DIR=/var/lib/new-year-table
+Environment=TRUST_PROXY=true
+# Environment=ADMIN_TOKEN=поменяйте-меня
+Restart=always
+RestartSec=3
+
+# песочница
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/new-year-table
+
+[Install]
+WantedBy=multi-user.target

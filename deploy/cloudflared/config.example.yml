@@ -1,10 +1,10 @@
 # Cloudflare Tunnel: сайт доступен из интернета без белого IP и проброса портов.
 #   cloudflared tunnel login
-#   cloudflared tunnel create nakryvaem
-#   cloudflared tunnel route dns nakryvaem stol.example.com
-#   cloudflared tunnel run nakryvaem        (или: cloudflared service install)
+#   cloudflared tunnel create new-year-table
+#   cloudflared tunnel route dns new-year-table stol.example.com
+#   cloudflared tunnel run new-year-table        (или: cloudflared service install)
 # Файл кладётся в ~/.cloudflared/config.yml
-tunnel: nakryvaem
+tunnel: new-year-table
 credentials-file: /home/USER/.cloudflared/<TUNNEL-ID>.json
 
 ingress:

@@ -2,7 +2,7 @@
 # Диск нужен, чтобы голоса не пропадали при перезапуске (диски есть только на платных тарифах).
 services:
   - type: web
-    name: nakryvaem
+    name: new-year-table
     runtime: docker
     plan: starter
     healthCheckPath: /api/health
@@ -12,6 +12,6 @@ services:
       - key: ADMIN_TOKEN
         generateValue: true
     disk:
-      name: nakryvaem-data
+      name: new-year-table-data
       mountPath: /data
       sizeGB: 1
