@@ -5,7 +5,7 @@
 Фотографии блюд (`public/img/*.webp`), иллюстрации стола (`table*.webp`) и ёлки (`fir.webp`) сгенерированы
 нейросетью OpenAI по заказу автора проекта. По условиям использования OpenAI права на результат принадлежат
 автору, и он распространяет их вместе с кодом на условиях лицензии MIT (см. [LICENSE](LICENSE)).
-Иконка `favicon.svg` нарисована для проекта и распространяется по той же лицензии.
+Иконки `favicon.svg`, `icon.svg` и `icon-512.png` нарисованы для проекта и распространяются по той же лицензии.
 
 Dish photos, table and fir illustrations were generated with OpenAI image models for the project author, who
 owns the output under OpenAI's terms and releases it under the MIT License together with the code.

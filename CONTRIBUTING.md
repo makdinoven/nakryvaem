@@ -15,8 +15,9 @@ npm test
 
 - `server.js` — HTTP-сервер без зависимостей: статика, `/config.js`, API голосов, админ-API.
 - `public/index.html` — весь интерфейс (HTML, CSS и JS в одном файле, без сборки).
+- `public/i18n.js` — надписи интерфейса на всех языках. Новые строки добавляйте во все языки сразу: `npm test` это проверяет.
 - `config/menu.js` — меню по умолчанию. Формат описан в [docs/menu.md](docs/menu.md).
-- `deploy/` — примеры для systemd, Windows, macOS (launchd), Caddy, nginx и Cloudflare Tunnel.
+- `deploy/` — установщик для Linux, примеры для systemd, Windows, macOS (launchd), Caddy, nginx, Cloudflare Tunnel, шаблоны Unraid, CasaOS и Umbrel.
 
 ## Правила
 
@@ -28,6 +29,6 @@ npm test
 
 ## Идеи, где нужна помощь
 
-- перевод интерфейса (сейчас только русский);
+- перевод интерфейса на другие языки (сейчас русский и английский);
 - шаблоны меню для других праздников (день рождения, пикник, барбекю);
 - экспорт итогов в виде списка покупок.
