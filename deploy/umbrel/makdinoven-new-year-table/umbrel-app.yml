@@ -1,10 +1,10 @@
 manifestVersion: 1
-id: makdinoven-nakryvaem
+id: makdinoven-new-year-table
 storage:
   dataRoot: data
 category: social
-name: Nakryvaem
-version: "1.2.1"
+name: New Year Table
+version: "1.3.0"
 tagline: Guests vote on the party menu
 icon: https://raw.githubusercontent.com/makdinoven/new-year-table/main/public/img/icon.svg
 description: >-
@@ -22,7 +22,7 @@ description: >-
 
   Russian New Year's Eve menu by default; an English menu is included (see the project README).
 releaseNotes: >-
-  Image moved to ghcr.io/makdinoven/new-year-table (repository renamed).
+  Renamed to New Year Table; app id, data paths and service names are now new-year-table.
 developer: makdinoven
 website: https://github.com/makdinoven/new-year-table
 dependencies: []

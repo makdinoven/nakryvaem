@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 FROM node:25-alpine
 
-LABEL org.opencontainers.image.title="nakryvaem" \
+LABEL org.opencontainers.image.title="new-year-table" \
       org.opencontainers.image.description="Голосование гостей за меню праздничного стола" \
       org.opencontainers.image.source="https://github.com/makdinoven/new-year-table" \
       org.opencontainers.image.licenses="MIT"

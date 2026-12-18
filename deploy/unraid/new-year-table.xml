@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <Container version="2">
-  <Name>nakryvaem</Name>
+  <Name>new-year-table</Name>
   <Repository>ghcr.io/makdinoven/new-year-table:latest</Repository>
   <Registry>https://github.com/makdinoven/new-year-table/pkgs/container/new-year-table</Registry>
   <Network>bridge</Network>
@@ -8,17 +8,17 @@
   <Privileged>false</Privileged>
   <Support>https://github.com/makdinoven/new-year-table/issues</Support>
   <Project>https://github.com/makdinoven/new-year-table</Project>
-  <Overview>Nakryvaem: guests vote on the menu for a party table (New Year's Eve, birthday, BBQ). Send friends a link, everyone picks dishes per category, and an illustrated table fills up with the leaders in real time. No accounts, no database. Russian and English UI (Menu language). Votes are stored in /data.&#xD;
+  <Overview>New Year Table: guests vote on the menu for a party table (New Year's Eve, birthday, BBQ). Send friends a link, everyone picks dishes per category, and an illustrated table fills up with the leaders in real time. No accounts, no database. Russian and English UI (Menu language). Votes are stored in /data.&#xD;
 &#xD;
 Накрываем!: голосование гостей за меню праздничного стола. Гости выбирают блюда по ссылке, а нарисованный стол заполняется лидерами.</Overview>
   <Category>Productivity: Tools: Network:Web</Category>
   <WebUI>http://[IP]:[PORT:8787]/</WebUI>
-  <TemplateURL>https://raw.githubusercontent.com/makdinoven/new-year-table/main/deploy/unraid/nakryvaem.xml</TemplateURL>
+  <TemplateURL>https://raw.githubusercontent.com/makdinoven/new-year-table/main/deploy/unraid/new-year-table.xml</TemplateURL>
   <Icon>https://raw.githubusercontent.com/makdinoven/new-year-table/main/public/img/icon-512.png</Icon>
   <ExtraParams/>
   <PostArgs/>
   <Config Name="WebUI Port" Target="8787" Default="8787" Mode="tcp" Description="Web interface port" Type="Port" Display="always" Required="true" Mask="false">8787</Config>
-  <Config Name="Data" Target="/data" Default="/mnt/user/appdata/nakryvaem" Mode="rw" Description="Votes (votes.json or votes.db)" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/nakryvaem</Config>
+  <Config Name="Data" Target="/data" Default="/mnt/user/appdata/new-year-table" Mode="rw" Description="Votes (votes.json or votes.db)" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/new-year-table</Config>
   <Config Name="Menu language" Target="MENU" Default="ru|en" Description="ru: Russian UI and New Year menu, en: English UI and menu" Type="Variable" Display="always" Required="false" Mask="false">ru</Config>
   <Config Name="Admin token" Target="ADMIN_TOKEN" Default="" Description="Enables the admin API (export, remove a vote, reset). Leave empty to disable" Type="Variable" Display="always" Required="false" Mask="true"/>
   <Config Name="Storage" Target="STORAGE" Default="json|sqlite" Description="Where votes are stored" Type="Variable" Display="advanced" Required="false" Mask="false">json</Config>

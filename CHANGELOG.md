@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0 — 2026-12-18
+
+- Внутреннее имя `nakryvaem` везде заменено на `new-year-table`: служба systemd и её пользователь, папки `/opt`, `/var/lib`, `/etc`, файл сайта Caddy, LaunchAgent `com.new-year-table.server`, ярлык автозапуска Windows, Docker-контейнер и том, шаблоны Unraid/CasaOS/Umbrel (id `makdinoven-new-year-table`). Английское название проекта — New Year Table.
+
 ## 1.2.1 — 2026-12-18
 
 - Репозиторий переименован в `makdinoven/new-year-table`; Docker-образ теперь `ghcr.io/makdinoven/new-year-table`. Старые ссылки на GitHub перенаправляются автоматически; имена службы, папок и томов (`nakryvaem`) не менялись, обновление существующих установок ничего не ломает.

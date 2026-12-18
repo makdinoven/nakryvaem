@@ -13,7 +13,7 @@
 # Работает со штатным bash 3.2 из macOS.
 set -euo pipefail
 
-LABEL="com.nakryvaem.server"
+LABEL="com.new-year-table.server"
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 DOMAIN="gui/$(id -u)"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"

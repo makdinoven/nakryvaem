@@ -1,5 +1,5 @@
 /*
- * English example menu for "Nakryvaem!" — a New Year's Eve party table.
+ * English example menu for "New Year Table" — a New Year's Eve party table.
  * Use it with:  MENU_FILE=config/examples/menu.en.js npm start
  *         or:   docker run -e MENU_FILE=/app/config/examples/menu.en.js …
  * Copy it to config/menu.js (or your own CONFIG_DIR) to customise it. Format: docs/menu.md

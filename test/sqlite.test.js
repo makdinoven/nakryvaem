@@ -31,7 +31,7 @@ async function start(dir, port) {
 const stop = s => new Promise(r => { s.p.on('exit', r); s.p.kill('SIGTERM'); });
 
 test('SQLite: переезд с JSON, голоса переживают перезапуск', { skip: !hasSqlite && 'нужен Node.js 22.5+' }, async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nakryvaem-sqlite-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'new-year-table-sqlite-'));
   const port = 20000 + Math.floor(Math.random() * 20000);
   fs.writeFileSync(path.join(dir, 'votes.json'), JSON.stringify({ 'old-guest-0001': { name: 'Старый', picks: { salaty: ['salaty-1'] }, vars: {}, custom: [], t: 1 } }));
   try {

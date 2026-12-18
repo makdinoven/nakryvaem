@@ -42,8 +42,8 @@ curl -fsSL https://raw.githubusercontent.com/makdinoven/new-year-table/main/depl
 ### Docker
 
 ```bash
-docker run -d --name nakryvaem --restart unless-stopped \
-  -p 8787:8787 -v nakryvaem-data:/data \
+docker run -d --name new-year-table --restart unless-stopped \
+  -p 8787:8787 -v new-year-table-data:/data \
   ghcr.io/makdinoven/new-year-table:latest
 ```
 

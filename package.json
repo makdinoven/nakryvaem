@@ -1,11 +1,11 @@
 {
-  "name": "nakryvaem",
-  "version": "1.2.1",
+  "name": "new-year-table",
+  "version": "1.3.0",
   "description": "Голосование гостей за меню праздничного стола: каждый выбирает блюда, а нарисованный стол заполняется лидерами.",
   "license": "MIT",
   "private": true,
   "main": "server.js",
-  "bin": { "nakryvaem": "server.js" },
+  "bin": { "new-year-table": "server.js" },
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",

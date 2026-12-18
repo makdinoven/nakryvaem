@@ -6,7 +6,7 @@ umbrelOS читает магазин только из **корня** git-реп
 
 ```
 umbrel-app-store.yml
-makdinoven-nakryvaem/
+makdinoven-new-year-table/
   umbrel-app.yml
   docker-compose.yml
   data/app/.gitkeep
@@ -19,4 +19,4 @@ repository, so copy its contents to the root of a dedicated repository, then add
 umbrelOS → App Store → Community App Stores.
 
 При выпуске новой версии обновите `version` в `umbrel-app.yml` и тег образа в `docker-compose.yml`
-(лучше вместе с digest: `ghcr.io/makdinoven/new-year-table:1.2.1@sha256:…`).
+(лучше вместе с digest: `ghcr.io/makdinoven/new-year-table:1.3.0@sha256:…`).
