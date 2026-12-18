@@ -35,3 +35,42 @@ jobs:
           curl -fs -X POST -H 'Content-Type: application/json' \
             -d '{"id":"ci-guest-0001","name":"CI","picks":{"salaty":["salaty-0~0"]}}' http://127.0.0.1:8787/api/vote
           docker exec nk cat /data/votes.json | grep -q ci-guest-0001
+
+  shell:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck deploy/macos/install-autostart.sh deploy/macos/run-server.command
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - name: Отказ ставиться из «Рабочего стола»
+        run: |
+          mkdir -p ~/Desktop && cp -R . ~/Desktop/nk-copy
+          if ~/Desktop/nk-copy/deploy/macos/install-autostart.sh; then echo "должен был отказаться" && exit 1; fi
+      - name: Установка службы launchd
+        run: deploy/macos/install-autostart.sh --port 8790 --admin-token ci-token --keep-awake
+      - name: Сервер отвечает и переживает падение
+        run: |
+          curl -fs http://127.0.0.1:8790/api/health
+          curl -fs -X POST -H 'Content-Type: application/json' \
+            -d '{"id":"ci-mac-0001","name":"Mac","picks":{"salaty":["salaty-0~0"]}}' http://127.0.0.1:8790/api/vote
+          test "$(stat -f %Lp ~/Library/LaunchAgents/com.nakryvaem.server.plist)" = 600
+          deploy/macos/install-autostart.sh --status
+          pkill -f "node .*server.js"
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8790/api/health && break; sleep 1; done
+          curl -fs -H 'Authorization: Bearer ci-token' http://127.0.0.1:8790/api/admin/export | grep -q ci-mac-0001
+      - name: Удаление
+        run: |
+          deploy/macos/install-autostart.sh --remove
+          sleep 2
+          if curl -fs http://127.0.0.1:8790/api/health; then echo "служба не остановилась" && exit 1; fi
+          test ! -f ~/Library/LaunchAgents/com.nakryvaem.server.plist
+      - if: failure()
+        run: cat data/server.log || true
