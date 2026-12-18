@@ -25,6 +25,7 @@ test('отдаёт страницу, меню и картинки', async () => 
   const cfg = await (await fetch(base + '/config.js')).text();
   assert.match(cfg, /window\.NAKR/);
   assert.equal((await fetch(base + '/img/favicon.svg')).status, 200);
+  assert.equal((await fetch(base + '/i18n.js')).status, 200);
   assert.equal((await fetch(base + '/api/health')).status, 200);
 });
 

@@ -1,0 +1,40 @@
+manifestVersion: 1
+id: makdinoven-nakryvaem
+storage:
+  dataRoot: data
+category: social
+name: Nakryvaem
+version: "1.2.0"
+tagline: Guests vote on the party menu
+icon: https://raw.githubusercontent.com/makdinoven/nakryvaem/main/public/img/icon.svg
+description: >-
+  Send friends a link: everyone picks dishes per category (salads, mains, starters,
+  dessert), and an illustrated table fills up with the leading dishes in real time.
+  No accounts and no database: guests only enter a name.
+
+
+  The app is open without an Umbrel login so that guests can vote. To let guests
+  outside your home network in, expose it with a tunnel (for example Cloudflare Tunnel or Tailscale Funnel).
+
+
+  The app password shown by umbrelOS is the admin API token (export, remove a vote, reset).
+
+
+  Russian New Year's Eve menu by default; an English menu is included (see the project README).
+releaseNotes: >-
+  English interface, SQLite storage, one-command Linux installer, Unraid/CasaOS/Umbrel templates.
+developer: makdinoven
+website: https://github.com/makdinoven/nakryvaem
+dependencies: []
+repo: https://github.com/makdinoven/nakryvaem
+support: https://github.com/makdinoven/nakryvaem/issues
+port: 8791
+gallery:
+  - https://raw.githubusercontent.com/makdinoven/nakryvaem/main/docs/screenshots/desktop-table.png
+  - https://raw.githubusercontent.com/makdinoven/nakryvaem/main/docs/screenshots/mobile-category.png
+  - https://raw.githubusercontent.com/makdinoven/nakryvaem/main/docs/screenshots/desktop-results.png
+path: ""
+defaultUsername: ""
+deterministicPassword: true
+submitter: makdinoven
+submission: https://github.com/makdinoven/nakryvaem

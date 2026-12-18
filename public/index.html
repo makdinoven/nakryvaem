@@ -7,6 +7,7 @@
 <meta name="description" content="Голосование гостей за меню праздничного стола: каждый выбирает блюда, а стол заполняется лидерами.">
 <meta name="theme-color" content="#123527">
 <link rel="icon" href="img/favicon.svg">
+<link rel="apple-touch-icon" href="img/icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -320,50 +321,62 @@ html:has(dialog[open]){overflow:hidden}
 html:has(dialog[open]) body{overflow:hidden}
 dialog:modal{overflow:auto}
 dialog{overscroll-behavior:contain;touch-action:pan-y}
-.grab{outline:none!important;display:none;width:46px;height:5px;border-radius:3px;background:var(--line);margin:-6px auto 12px;touch-action:none}
+.grab{display:none;width:46px;height:5px;border-radius:3px;background:var(--line);margin:-6px auto 12px;touch-action:none}
+@media(max-width:600px){.grab{display:block}}
+dialog:focus{outline:none}
 @keyframes sheetup{from{transform:translateY(100%)}to{transform:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-  <a class="logo" href="#stol" aria-label="На главную"><img src="img/favicon.svg" alt=""><span class="lt" id="siteName"></span></a>
+  <a class="logo" href="#stol" data-i18n-aria="toHome"><img src="img/favicon.svg" alt=""><span class="lt" id="siteName"></span></a>
   <nav>
-    <a href="#stol" id="nStol">Стол</a>
-    <a href="#golos" id="nGolos">Голосовать <span class="pill" id="myPill">0</span></a>
-    <a href="#itogi" id="nItogi">Итоги</a>
+    <a href="#stol" id="nStol" data-i18n="navTable"></a>
+    <a href="#golos" id="nGolos"><span data-i18n="navVote"></span> <span class="pill" id="myPill">0</span></a>
+    <a href="#itogi" id="nItogi" data-i18n="navResults"></a>
     <a href="#" id="who" hidden></a>
-    <a href="#" id="invite">Позвать</a>
+    <a href="#" id="invite" data-i18n="navInvite"></a>
   </nav>
 </div></header>
 <div class="banner" id="banner" hidden></div>
-<main id="app"><div class="wrap" style="padding:60px 20px">Загружаем стол…</div></main>
+<main id="app"><div class="wrap" style="padding:60px 20px">…</div></main>
 <footer><div class="wrap" id="foot"></div></footer>
-<div class="sendbar" id="sendbar" hidden><div class="wrap"><span id="sendtxt"></span><button class="btn" id="send">Отправить голос</button></div></div>
-<div class="catnav" id="catnav" hidden><div class="wrap"><a class="pv" id="cprev" href="#" aria-label="Предыдущая категория">‹</a><button class="mid" id="cmid" type="button" aria-haspopup="dialog"><b id="cname"></b><small id="cstat"></small></button><a class="nx" id="cnext" href="#"></a></div></div>
+<div class="sendbar" id="sendbar" hidden><div class="wrap"><span id="sendtxt"></span><button class="btn" id="send"></button></div></div>
+<div class="catnav" id="catnav" hidden><div class="wrap"><a class="pv" id="cprev" href="#" data-i18n-aria="prevCatAria">‹</a><button class="mid" id="cmid" type="button" aria-haspopup="dialog"><b id="cname"></b><small id="cstat"></small></button><a class="nx" id="cnext" href="#"></a></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<dialog id="cdlg"><h3>Категории</h3><div class="clist" id="clist"></div><div class="row two"><a class="btn ghost" href="#stol">Смотреть стол</a><button class="btn ghost" id="cclose">Закрыть</button></div></dialog>
-<dialog id="sdlg"><h3 id="stitle">Голос отправлен</h3><p id="sbody"></p><p class="muted">Выбор можно поменять в любой момент: просто вернитесь в категории, изменения сохранятся сами.</p><div class="row"><button class="btn" id="sok">К столу</button><button class="btn ghost" id="sno">Продолжить выбор</button></div></dialog>
-<dialog id="vdlg"><div class="vhead"><div id="vpic"></div><div><h3 id="vt"></h3><p class="muted">Можно отметить несколько вариантов: каждый займёт один голос в категории.</p></div></div>
+<dialog id="cdlg"><h3 data-i18n="categories"></h3><div class="clist" id="clist"></div><div class="row two"><a class="btn ghost" href="#stol" data-i18n="viewTable"></a><button class="btn ghost" id="cclose" data-i18n="close"></button></div></dialog>
+<dialog id="sdlg"><h3 id="stitle" data-i18n="sentTitle"></h3><p id="sbody"></p><p class="muted" data-i18n="changeAnytime"></p><div class="row"><button class="btn" id="sok" data-i18n="backToTable"></button><button class="btn ghost" id="sno" data-i18n="keepPicking"></button></div></dialog>
+<dialog id="vdlg"><div class="vhead"><div id="vpic"></div><div><h3 id="vt"></h3><p class="muted" data-i18n="variantsHint"></p></div></div>
 <div class="vo" id="vopts"></div>
-<div class="row"><button class="btn" id="vno">Готово</button><button class="btn ghost" id="vrm">Снять все варианты</button></div>
+<div class="row"><button class="btn" id="vno" data-i18n="done"></button><button class="btn ghost" id="vrm" data-i18n="removeAllVariants"></button></div>
 </dialog>
-<dialog id="idlg" class="idlg"><div id="ibody"></div><div class="row"><button class="btn" id="ivote" data-iact="vote">Голосую</button><a class="btn ghost" id="icat" href="#" data-iact="cat">Вся категория</a><button class="btn ghost" data-iact="close">Закрыть</button></div></dialog>
-<dialog id="ndlg"><h3>Как вас зовут?</h3><p class="muted">Имя увидят другие гости в списке проголосовавших.</p>
-<form id="nform"><input id="nm" maxlength="40" required placeholder="Например, Маша" autocomplete="given-name"><div class="row"><button class="btn">Продолжить</button></div></form>
+<dialog id="idlg" class="idlg"><div id="ibody"></div><div class="row"><button class="btn" id="ivote" data-iact="vote"></button><a class="btn ghost" id="icat" href="#" data-iact="cat" data-i18n="wholeCategory"></a><button class="btn ghost" data-iact="close" data-i18n="close"></button></div></dialog>
+<dialog id="ndlg"><h3 data-i18n="nameTitle"></h3><p class="muted" data-i18n="nameText"></p>
+<form id="nform"><input id="nm" maxlength="40" required data-i18n-ph="namePh" autocomplete="given-name"><div class="row"><button class="btn" data-i18n="next"></button></div></form>
 </dialog>
-<dialog id="dlg"><h3>Позвать гостей</h3>
-<p>Отправьте гостям ссылку на эту страницу. Каждый голосует сам, а стол заполняется по общим голосам.</p>
+<dialog id="dlg"><h3 data-i18n="inviteTitle"></h3>
+<p data-i18n="inviteText"></p>
 <code id="link"></code>
-<p class="muted">Регистрация не нужна: гость открывает ссылку, вводит имя и голосует.</p>
-<div class="row"><button class="btn" id="copy">Скопировать ссылку</button><button class="btn ghost" id="close">Закрыть</button></div>
+<p class="muted" data-i18n="inviteNote"></p>
+<div class="row"><button class="btn" id="copy" data-i18n="copyLink"></button><button class="btn ghost" id="close" data-i18n="close"></button></div>
 </dialog>
 
+<script src="i18n.js"></script>
 <script src="config.js"></script>
 <script>
 {
 const NAKR=window.NAKR;
-if(!NAKR||!Array.isArray(NAKR.categories)||!NAKR.categories.length){document.getElementById('app').innerHTML='<div class="wrap" style="padding:60px 20px">Не удалось загрузить меню (config.js). Проверьте файл config/menu.js на сервере.</div>';throw new Error('config.js не загружен')}
+/* --- язык интерфейса: lang в config/menu.js --- */
+const LANG=(NAKR&&NAKR.lang&&window.NAKR_I18N[NAKR.lang])?NAKR.lang:'ru';
+const DICT={...window.NAKR_I18N.ru,...window.NAKR_I18N[LANG],...((NAKR&&NAKR.strings)||{})};
+const PR=new Intl.PluralRules(LANG);
+function t(k,v={}){let s=DICT[k];if(s==null)return k;if(typeof s==='object')s=s[PR.select(v.n??0)]??s.other??s.many;return String(s).replace(/\{(\w+)\}/g,(m,x)=>v[x]??m)}
+document.documentElement.lang=LANG;
+for(const e of document.querySelectorAll('[data-i18n]'))e.textContent=t(e.dataset.i18n);
+for(const e of document.querySelectorAll('[data-i18n-aria]'))e.setAttribute('aria-label',t(e.dataset.i18nAria));
+for(const e of document.querySelectorAll('[data-i18n-ph]'))e.placeholder=t(e.dataset.i18nPh);
+if(!NAKR||!Array.isArray(NAKR.categories)||!NAKR.categories.length){document.getElementById('app').innerHTML='<div class="wrap" style="padding:60px 20px">'+t('noConfig')+'</div>';throw new Error('config.js not loaded')}
 const CATS=NAKR.categories,NEW=new Set(NAKR.badgeNew||[]),EXTRA=NAKR.extraVote!==false;
 const SITE=NAKR.site||'Накрываем!';
 document.title=SITE+' · '+(NAKR.title||'');$i('siteName').textContent=SITE;$i('foot').textContent=SITE+' · '+(NAKR.footer||'');
@@ -372,7 +385,7 @@ const LINK=location.origin+'/';
 /* --- Каталог: строки «картинка|название|описание|подгруппа». Порядок не менять: id = позиция. --- */
 const D={};
 for(const c of CATS){c.list=[];let last=null,i=0;for(const r of c.rows.trim().split('\n')){if(r[0]==='+'){const [t,d='',img='']=r.slice(1).split('|');last.vars.push({t,d,img});continue}const [img,t,d='',sub='']=r.split('|');last={id:c.id+'-'+(i++),cat:c.id,img:img.trim(),t,d,sub,vars:[]};c.list.push(last);D[last.id]=last}
-  for(const o of c.list)o.d=o.d||(o.vars.length?o.vars.length+' '+(o.vars.length<5?'варианта':'вариантов')+' на выбор':c.kicker||'');c.lim=c.pick??c.places+1}
+  for(const o of c.list)o.d=o.d||(o.vars.length?t('varsCount',{n:o.vars.length}):c.kicker||'');c.lim=c.pick??c.places+1}
 const TOTAL=CATS.reduce((s,c)=>s+c.lim,0)+1;
 const SLOTS=CATS.reduce((s,c)=>s+c.places,0);
 
@@ -385,7 +398,7 @@ function all(){ // каталог + блюда, предложенные гос�
   const out={...D};
   for(const [uid,v] of Object.entries(votes))for(const x of (v.custom||[])){
     if(!x||!CATS.find(c=>c.id===x.cat))continue;
-    const id='u'+uid.slice(0,12)+'-'+x.n;out[id]={id,cat:x.cat,img:'',t:String(x.t||'').slice(0,80),d:String(x.d||'').slice(0,160)||'Предложение гостя',sub:x.sub||'',mine:uid===me,user:true,vars:[]};
+    const id='u'+uid.slice(0,12)+'-'+x.n;out[id]={id,cat:x.cat,img:'',t:String(x.t||'').slice(0,80),d:String(x.d||'').slice(0,160)||t('guestSuggestion'),sub:x.sub||'',mine:uid===me,user:true,vars:[]};
   }
   return out;
 }
@@ -434,7 +447,7 @@ function render(){
   const cc=v.startsWith('cat-')?CATS.find(c=>c.id===v.slice(4)):null;
   renderSend(!!cc);renderNav(ready?cc:null);
   document.body.classList.toggle('hasbar',!$('sendbar').hidden||!$('catnav').hidden);
-  if(!ready){$('app').innerHTML='<div class="wrap" style="padding:60px 20px">Загружаем стол…</div>';return}
+  if(!ready){$('app').innerHTML='<div class="wrap" style="padding:60px 20px">'+t('loading')+'</div>';return}
   if(v.startsWith('cat-')&&CATS.find(c=>c.id===v.slice(4)))return renderCat(CATS.find(c=>c.id===v.slice(4)));
   $('app').innerHTML=hero()+(v==='itogi'?board(true):onTable()+cats()+how()+board(false));
   layoutTable();names();
@@ -443,13 +456,13 @@ function render(){
 function hero(){
   const w=winners(),on=Object.values(w).flat().length;
   return `<div class="hero"><div class="wrap">
-  <div class="htop"><div>${NAKR.date?`<div class="date">${esc(NAKR.date)}</div>`:''}<h1>${esc(NAKR.title||'Праздничный стол')}</h1>
+  <div class="htop"><div>${NAKR.date?`<div class="date">${esc(NAKR.date)}</div>`:''}<h1>${esc(NAKR.title||t('defaultTitle'))}</h1>
     <p>${esc(NAKR.intro||'')}</p></div>
-    <a class="btn cta" href="#cat-${(CATS.find(c=>(picks[c.id]||[]).length<c.lim)||CATS[0]).id}" style="min-height:48px;padding:0 24px">${myTotal()?'Продолжить голосование →':'Начать голосование →'}</a></div>
-  ${on?'<div class="hint hh">Нажмите на блюдо, чтобы узнать, кто его выбрал</div>':''}
-  <div class="table" id="table">${on?'':'<div class="empty">Стол пока пуст.<br>Голосуйте, и блюда появятся здесь</div>'}</div>
+    <a class="btn cta" href="#cat-${(CATS.find(c=>(picks[c.id]||[]).length<c.lim)||CATS[0]).id}" style="min-height:48px;padding:0 24px">${myTotal()?t('continueVoting'):t('startVoting')}</a></div>
+  ${on?'<div class="hint hh">'+t('tapDishHint')+'</div>':''}
+  <div class="table" id="table">${on?'':'<div class="empty">'+t('emptyTable')+'</div>'}</div>
   <div class="hstats"><div class="side">
-    <div class="big">${on} <small>из ${SLOTS} мест на столе занято · проголосовали ${voterCount()} ${plural(voterCount(),'гость','гостя','гостей')}</small></div>
+    <div class="big">${on} <small>${t('seatsTaken',{total:SLOTS,guests:t('guests',{n:voterCount()})})}</small></div>
     <div class="voters" id="voters"></div></div>
     <div class="prog">${CATS.map(c=>`<a class="prow" href="#cat-${c.id}"><span>${esc(c.name)}</span><span class="slots">${Array.from({length:c.places},(_,i)=>`<i class="${i<w[c.id].length?'f':''}"></i>`).join('')}</span><span>${w[c.id].length}/${c.places}</span></a>`).join('')}</div>
   </div></div></div>`;
@@ -458,13 +471,12 @@ let otOpen=false;
 function onTable(){
   const w=winners(),T=tally();if(!Object.values(w).flat().length)return '';
   const cnt=Object.values(w).flat().length;
-  return `<section class="ontab"><div class="wrap"><details id="otd" ${otOpen?'open':''}><summary><span><b>Что на столе</b> <small>${cnt} ${plural(cnt,'блюдо','блюда','блюд')} · нажмите, чтобы ${otOpen?'свернуть':'раскрыть'}</small></span><i>${otOpen?'−':'+'}</i></summary>
-  <p class="muted">Нажмите на блюдо, чтобы посмотреть варианты и кто его выбрал.</p>
-  ${CATS.filter(c=>w[c.id].length).map(c=>`<h3 class="oth">${esc(c.name)} <small>${w[c.id].length} из ${c.places}</small></h3>
+  return `<section class="ontab"><div class="wrap"><details id="otd" ${otOpen?'open':''}><summary><span><b>${t('onTableTitle')}</b> <small>${t('dishes',{n:cnt})} · <span class="ott">${t(otOpen?'tapToClose':'tapToOpen')}</span></small></span><i>${otOpen?'−':'+'}</i></summary>
+  <p class="muted">${t('onTableHint')}</p>
+  ${CATS.filter(c=>w[c.id].length).map(c=>`<h3 class="oth">${esc(c.name)} <small>${t('xOfY',{x:w[c.id].length,y:c.places})}</small></h3>
   <div class="otg">${w[c.id].map(d=>`<button class="ot" data-info="${esc(d.id)}"><span class="otp">${pic(d)}<span class="otc">★ ${T[d.id]||0}</span></span><span class="otn">${esc(fullName(d))}</span></button>`).join('')}</div>`).join('')}
   </details></div></section>`;
 }
-function plural(n,a,b,c){n=Math.abs(n)%100;const m=n%10;return n>10&&n<20?c:m===1?a:m>1&&m<5?b:c}
 const VM=matchMedia('(max-width:600px)');
 function layoutTable(){
   const t=$('table');if(!t)return;
@@ -485,25 +497,25 @@ function names(){
   const el=$('voters');if(!el||local)return;
   const ids=Object.keys(votes).filter(k=>Object.values(votes[k].picks||{}).some(a=>a&&a.length));
   if(!ids.length)return;
-  el.innerHTML='';const lab=document.createElement('span');lab.textContent='Уже голосовали:';lab.style.background='none';el.append(lab);
-  for(const id of ids){const s=document.createElement('span');s.textContent=(id===me?myName:votes[id].name)||'Гость';el.append(s)}
+  el.innerHTML='';const lab=document.createElement('span');lab.textContent=t('alreadyVoted');lab.style.background='none';el.append(lab);
+  for(const id of ids){const s=document.createElement('span');s.textContent=(id===me?myName:votes[id].name)||t('guest');el.append(s)}
 }
 function needName(fn){if(myName)return true;pending=fn;$('ndlg').showModal();setTimeout(()=>$('nm').focus(),50);return false}
 let sent=false;
 function renderSend(onCat){
   const n=myTotal(),b=$('sendbar');b.hidden=!ready||!n||sent||onCat;if(b.hidden)return;
-  $('sendtxt').innerHTML=`Выбрано ${n} ${plural(n,'блюдо','блюда','блюд')}<small>${sent?'Голос отправлен, изменения сохраняются сами':'Не обязательно выбирать во всех категориях'}</small>`;
-  $('send').textContent=sent?'Отправлено ✓':'Отправить голос';
+  $('sendtxt').innerHTML=`${t('sendPicked',{dishes:t('dishes',{n})})}<small>${t(sent?'sentHint':'notAllNeeded')}</small>`;
+  $('send').textContent=t(sent?'sentOk':'send');
 }
 async function sendVote(){
   if(!needName(sendVote))return;
   sent=true;await save();
   const filled=CATS.filter(c=>(picks[c.id]||[]).length).map(c=>c.name);
-  $('stitle').textContent='Спасибо, '+myName+'!';
-  $('sbody').textContent='Ваш голос учтён: '+myTotal()+' '+plural(myTotal(),'блюдо','блюда','блюд')+' в категориях: '+filled.join(', ')+'.';
+  $('stitle').textContent=t('thanks',{name:myName});
+  $('sbody').textContent=t('thanksBody',{dishes:t('dishes',{n:myTotal()}),cats:filled.join(', ')});
   $('sdlg').showModal();renderSend();
 }
-function nameOf(uid){return (uid===me?myName:votes[uid]?.name)||'Гость'}
+function nameOf(uid){return (uid===me?myName:votes[uid]?.name)||t('guest')}
 function votersOf(id){ // [{name, vars:[индексы]}]
   const out=[];for(const [uid,p] of Object.entries(srcAll())){const es=Object.values(p).flat().filter(e=>B(e)===id);if(es.length)out.push({uid,name:nameOf(uid),vars:es.filter(e=>e.includes('~')).map(e=>+e.split('~')[1])})}
   return out;
@@ -516,12 +528,12 @@ function openInfo(id){
   const vs=votersOf(id),vt=d.vars.length?vtally(d):[],vm=Math.max(1,...vt),on=(picks[c.id]||[]).some(e=>B(e)===id);
   $('ibody').innerHTML=`<div class="ib"><div class="ipic">${pic(d)}</div><div>
     <span class="ichip">${esc(c.name)}</span><h3>${esc(d.t)}</h3><p class="muted" style="margin:0">${esc(d.vars.length?'':d.d)}</p>
-    <div class="istat"><b>${k} ${plural(k,'голос','голоса','голосов')}</b>${place>=0?`<b class="r">На столе</b>`:k?`<b>${rank}-е место в категории</b>`:''}</div>
-    ${d.vars.length?`<b>Варианты</b><div class="ivars">${d.vars.map((v,j)=>`<div class="iv ${d.vars.some(x=>x.img)?'':'ni'}">${v.img?`<img src="img/${esc(v.img)}.webp" alt="">`:d.vars.some(x=>x.img)?`<div class="ph" style="--c1:${c.c}"></div>`:''}<div><div>${esc(v.t)}</div><div class="ibar"><i style="width:${vt[j]/vm*100}%"></i></div></div><b>${vt[j]}</b></div>`).join('')}</div>`:''}
-    <b>${vs.length?'Кто выбрал':'Пока никто не выбрал — будьте первым'}</b>
+    <div class="istat"><b>${t('votes',{n:k})}</b>${place>=0?`<b class="r">${t('onTable')}</b>`:k?`<b>${t('rank',{n:rank})}</b>`:''}</div>
+    ${d.vars.length?`<b>${t('variants')}</b><div class="ivars">${d.vars.map((v,j)=>`<div class="iv ${d.vars.some(x=>x.img)?'':'ni'}">${v.img?`<img src="img/${esc(v.img)}.webp" alt="">`:d.vars.some(x=>x.img)?`<div class="ph" style="--c1:${c.c}"></div>`:''}<div><div>${esc(v.t)}</div><div class="ibar"><i style="width:${vt[j]/vm*100}%"></i></div></div><b>${vt[j]}</b></div>`).join('')}</div>`:''}
+    <b>${t(vs.length?'whoPicked':'nobodyYet')}</b>
     <div class="iwho">${vs.map(v=>`<span>${esc(v.name)}${v.vars.length&&d.vars.length?` <small>· ${esc(v.vars.map(j=>d.vars[j]?.t.toLowerCase()).join(', '))}</small>`:''}</span>`).join('')}</div>
   </div></div>`;
-  $('ivote').textContent=on?(d.vars.length?'Изменить мой выбор':'✓ В моём выборе — убрать'):(d.vars.length?'Выбрать вариант':'Голосую');
+  $('ivote').textContent=t(on?(d.vars.length?'changeMyPick':'inMyPicksRemove'):(d.vars.length?'pickVariant':'vote'));
   $('icat').href='#cat-'+c.id;$('icat').hidden=view()==='cat-'+c.id;
   if(!$('idlg').open)$('idlg').showModal();
 }
@@ -531,32 +543,32 @@ function infoAct(a){
   if(a==='cat'){$('idlg').close();return}
   if(a==='vote'){if(d.vars.length){$('idlg').close();return toggle(d.id)}toggle(d.id);if($('idlg').open&&myName)openInfo(d.id)}
 }
-function showWho(){const w=$('who');w.hidden=!myName;w.textContent='Я: '+myName}
+function showWho(){const w=$('who');w.hidden=!myName;w.textContent=t('me',{name:myName})}
 function cats(){
   const A=all();
   return `<section id="golos"><div class="wrap">
-  <div class="sh"><div><h2>Выберите категорию</h2><p>Можно голосовать хоть в одной категории, хоть во всех. В каждой категории можно выбрать чуть больше блюд, чем мест на столе${EXTRA?', плюс один экстра-голос в любую категорию':''}.</p></div></div>
+  <div class="sh"><div><h2>${t('chooseCategory')}</h2><p>${t('chooseCategoryText')}${EXTRA?t('chooseCategoryExtra'):''}.</p></div></div>
   <div class="cats">${CATS.map(c=>{
     const ds=Object.values(A).filter(d=>d.cat===c.id&&d.img!=='');const pics=(ds.length?[ds[0],ds[Math.floor(ds.length/3)],ds[Math.floor(ds.length*2/3)]]:Object.values(A).filter(d=>d.cat===c.id).slice(0,3));
     const mine=(picks[c.id]||[]).length;
     return `<a class="cat" href="#cat-${c.id}"><div class="collage">${pics.map(d=>pic(d)).join('')}</div>
-    <div class="body"><h3>${esc(c.name)}</h3><div class="meta">${Object.values(A).filter(d=>d.cat===c.id).length} вариантов · на стол ${c.places} · вы выбрали ${mine}, можно до ${c.lim}</div>
+    <div class="body"><h3>${esc(c.name)}</h3><div class="meta">${t('catMeta',{dishes:t('dishes',{n:Object.values(A).filter(d=>d.cat===c.id).length}),places:c.places,mine,lim:c.lim})}</div>
     <div class="mine">${Array.from({length:Math.max(c.lim,mine)},(_,i)=>`<i class="${i<mine?(i>=c.lim?'x':'f'):''}"></i>`).join('')}</div></div></a>`}).join('')}</div>
   </div></section>`;
 }
 function how(){return `<section><div class="wrap"><div class="how">
-<div><b>1. Откройте категорию</b>Салаты, лаваши, горячее и остальные: каждая на своей странице, с крупными фото.</div>
-<div><b>2. Отметьте варианты</b>Например, 4 салата, если на стол встанут 3. ${EXTRA?'Экстра-голос можно потратить в любой категории.':''}</div>
-<div><b>3. Смотрите, как накрывается стол</b>Лидеры каждой категории сразу появляются на столе вверху.</div>
+<div><b>${t('how1t')}</b>${t('how1')}</div>
+<div><b>${t('how2t')}</b>${t('how2')} ${EXTRA?t('how2extra'):''}</div>
+<div><b>${t('how3t')}</b>${t('how3')}</div>
 </div></div></section>`}
 function board(full){
   const n=tally(),A=all();
-  return `<section id="itogi"><div class="wrap"><div class="sh"><div><h2>Итоги голосования</h2><p>Выделены блюда, которые сейчас на столе.</p></div></div>
+  return `<section id="itogi"><div class="wrap"><div class="sh"><div><h2>${t('resultsTitle')}</h2><p>${t('resultsText')}</p></div></div>
   <div class="board">${CATS.map(c=>{
     const l=Object.values(A).filter(d=>d.cat===c.id&&n[d.id]).sort((a,b)=>n[b.id]-n[a.id]);
     const max=l.length?n[l[0].id]:1,win=new Set(winners()[c.id].map(d=>d.id));
-    return `<div class="lb"><h3><a href="#cat-${c.id}">${esc(c.name)}</a><small>${c.places} ${plural(c.places,'место','места','мест')}</small></h3>
-    ${l.length?l.slice(0,full?99:6).map(d=>`<div class="lr ${win.has(d.id)?'win':''}" data-info="${esc(d.id)}"><span class="n"><i style="width:${n[d.id]/max*100}%"></i><span>${esc(fullName(d))}</span></span><b>${n[d.id]}</b></div>`).join(''):'<p class="muted">Голосов пока нет</p>'}</div>`}).join('')}</div></div></section>`;
+    return `<div class="lb"><h3><a href="#cat-${c.id}">${esc(c.name)}</a><small>${t('places',{n:c.places})}</small></h3>
+    ${l.length?l.slice(0,full?99:6).map(d=>`<div class="lr ${win.has(d.id)?'win':''}" data-info="${esc(d.id)}"><span class="n"><i style="width:${n[d.id]/max*100}%"></i><span>${esc(fullName(d))}</span></span><b>${n[d.id]}</b></div>`).join(''):'<p class="muted">'+t('noVotesYet')+'</p>'}</div>`}).join('')}</div></div></section>`;
 }
 function renderCat(c){
   const A=all(),n=tally(),win=new Set(winners()[c.id].map(d=>d.id));
@@ -565,25 +577,25 @@ function renderCat(c){
   if(c.subs&&sub)list=list.filter(d=>d.sub===sub||(d.user&&!d.sub));
   const full=mine.length>=c.lim&&(ex&&ex!==c.id||mine.length>c.lim);
   $('app').innerHTML=`<div class="cathead"><div class="wrap">
-    <a class="back" href="#golos">← Все категории</a>
+    <a class="back" href="#golos">${t('allCategories')}</a>
     <h1>${esc(c.name)}</h1><p>${esc(c.blurb)}</p>
   </div></div>
   <section class="catsec"><div class="wrap">
   <div class="tools">
-    <span class="cnt">Выбрано <b>${mine.length}</b> из ${c.lim}</span>
-    ${ex===c.id?'<span class="x">включая экстра-голос</span>':ex||!EXTRA?'':'<span class="x">+1 экстра-голос в любой категории</span>'}
-    ${c.subs?`<div class="subs">${['',...c.subs].map(s=>`<button data-sub="${esc(s)}" class="${sub===s?'on':''}">${s||'Все'}</button>`).join('')}</div>`:''}
-    <input id="q" type="search" placeholder="Поиск по названию и составу" value="${esc(q)}" enterkeyhint="search">
+    <span class="cnt">${t('pickedOf',{n:mine.length,lim:c.lim})}</span>
+    ${ex===c.id?`<span class="x">${t('extraUsedHere')}</span>`:ex||!EXTRA?'':`<span class="x">${t('extraFree')}</span>`}
+    ${c.subs?`<div class="subs">${['',...c.subs].map(s=>`<button data-sub="${esc(s)}" class="${sub===s?'on':''}">${s||t('all')}</button>`).join('')}</div>`:''}
+    <input id="q" type="search" placeholder="${t('searchPh')}" value="${esc(q)}" enterkeyhint="search">
   </div>
     <div class="grid" id="grid">${list.map(d=>{const vs=votersOf(d.id);const on=mine.some(e=>B(e)===d.id),myv=mine.filter(e=>B(e)===d.id&&e.includes('~')).map(e=>+e.split('~')[1]),k=n[d.id]||0;
-      const lab=on?'✓ '+(d.vars.length&&myv.length?myv.map(j=>d.vars[j]?.t).join(' + '):'Выбрано'):d.vars.length?'Выбрать вариант':'Выбрать';
+      const lab=on?'✓ '+(d.vars.length&&myv.length?myv.map(j=>d.vars[j]?.t).join(' + '):t('picked')):t(d.vars.length?'pickVariant':'pick');
       return `<article class="card ${on?'on':''} ${!on&&full?'lock':''}" data-s="${esc((d.t+' '+d.d+' '+d.vars.map(v=>v.t+' '+v.d).join(' ')).toLowerCase())}">
-      <button class="pic" data-v="${esc(d.id)}" aria-pressed="${on}" aria-label="${esc(d.t)}: ${on?'убрать из выбора':'выбрать'}">${pic(d)}<span class="chk" aria-hidden="true">✓</span>${win.has(d.id)?'<span class="tag">На столе</span>':''}${NEW.has(d.id)||d.user?`<span class="tag new">${d.user?'От гостя':'Новинка'}</span>`:''}</button>
+      <button class="pic" data-v="${esc(d.id)}" aria-pressed="${on}" aria-label="${esc(t(on?'ariaUnpick':'ariaPick',{dish:d.t}))}">${pic(d)}<span class="chk" aria-hidden="true">✓</span>${win.has(d.id)?`<span class="tag">${t('onTable')}</span>`:''}${NEW.has(d.id)||d.user?`<span class="tag new">${t(d.user?'fromGuest':'badgeNew')}</span>`:''}</button>
       <div class="b"><h3>${esc(d.t)}</h3><p class="d">${esc(d.d)}</p>${d.vars.length?`<div class="vars">${(k=>d.vars.map((v,j)=>`<span class="${myv.includes(j)?'my':''}">${esc(v.t)}${k[j]?' · '+k[j]:''}</span>`).join(''))(vtally(d))}</div>`:''}
-      <button class="who" data-info="${esc(d.id)}">${k?`★ <b>${k}</b> · ${esc(vs.slice(0,2).map(v=>v.name).join(', '))}${vs.length>2?' и ещё '+(vs.length-2):''}`:'<u>Подробнее</u>'}</button>
-      <button class="vb" data-v="${esc(d.id)}">${esc(lab)}</button></div></article>`}).join('')}<p class="muted nores" id="nores" hidden>Ничего не нашлось</p></div>
-    <div class="suggest"><h3>Нет любимого блюда?</h3><p class="muted">Добавьте его в категорию «${esc(c.name)}». Остальные гости тоже смогут за него проголосовать.</p>
-      <form id="sug"><input id="sugT" maxlength="80" placeholder="Название" required><input id="sugD" maxlength="160" placeholder="Состав или комментарий"><button class="btn">Добавить</button></form></div>
+      <button class="who" data-info="${esc(d.id)}">${k?`★ <b>${k}</b> · ${esc(vs.slice(0,2).map(v=>v.name).join(', '))}${vs.length>2?t('andMore',{n:vs.length-2}):''}`:`<u>${t('more')}</u>`}</button>
+      <button class="vb" data-v="${esc(d.id)}">${esc(lab)}</button></div></article>`}).join('')}<p class="muted nores" id="nores" hidden>${t('nothingFound')}</p></div>
+    <div class="suggest"><h3>${t('suggestTitle')}</h3><p class="muted">${esc(t('suggestText',{cat:c.name}))}</p>
+      <form id="sug"><input id="sugT" maxlength="80" placeholder="${t('suggestName')}" required><input id="sugD" maxlength="160" placeholder="${t('suggestDesc')}"><button class="btn">${t('suggestAdd')}</button></form></div>
   </div></section>`;
   filterCards();
 }
@@ -595,19 +607,19 @@ function filterCards(){ // поиск без перерисовки страни
 function renderNav(c){ // нижняя панель на странице категории
   const nav=$('catnav');nav.hidden=!c;if(!c)return;
   const i=CATS.indexOf(c),prev=CATS[i-1],next=CATS[i+1],mine=(picks[c.id]||[]).length,ex=extraCat();
-  const pv=$('cprev');pv.href=prev?'#cat-'+prev.id:'#';pv.setAttribute('aria-disabled',!prev);pv.setAttribute('aria-label',prev?'Назад: '+prev.name:'Это первая категория');
+  const pv=$('cprev');pv.href=prev?'#cat-'+prev.id:'#';pv.setAttribute('aria-disabled',!prev);pv.setAttribute('aria-label',prev?t('prevCat',{cat:prev.name}):t('firstCat'));
   $('cname').textContent=c.name;
-  $('cstat').innerHTML=`Выбрано <em>${mine}</em> из ${c.lim}${ex===c.id?' + экстра':''} · ${i+1}/${CATS.length}`;
+  $('cstat').innerHTML=t('navStat',{n:mine,lim:c.lim,extra:ex===c.id?t('navExtra'):'',i:i+1,total:CATS.length});
   const nx=$('cnext');
   if(next){nx.href='#cat-'+next.id;nx.textContent=next.name.split(' ')[0]+' →';nx.dataset.done=''}
-  else{nx.href='#stol';nx.textContent=sent?'К столу →':'Готово ✓';nx.dataset.done='1'}
+  else{nx.href='#stol';nx.textContent=t(sent?'toTable':'done');nx.dataset.done='1'}
   const fullNow=mine>=c.lim;nx.classList.toggle('go',fullNow&&nav.dataset.full==='0'&&nav.dataset.cat===c.id);
   nav.dataset.full=fullNow?'1':'0';nav.dataset.cat=c.id;
 }
 function openCats(){
   const v=view();
   $('clist').innerHTML=CATS.map(c=>{const m=(picks[c.id]||[]).length,d=Object.values(D).find(x=>x.cat===c.id&&x.img);
-    return `<a href="#cat-${c.id}" class="${v==='cat-'+c.id?'on':''}">${d?pic(d):''}<span><b>${esc(c.name)}</b><small>на стол ${c.places} · можно выбрать ${c.lim}</small></span><i class="${m?'f':''}">${m}/${c.lim}</i></a>`}).join('');
+    return `<a href="#cat-${c.id}" class="${v==='cat-'+c.id?'on':''}">${d?pic(d):''}<span><b>${esc(c.name)}</b><small>${t('catListMeta',{places:c.places,lim:c.lim})}</small></span><i class="${m?'f':''}">${m}/${c.lim}</i></a>`}).join('');
   $('cdlg').showModal();
 }
 /* --- действия --- */
@@ -615,10 +627,10 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');cle
 function addPick(c,id){
   const a=[...(picks[c.id]||[])],ex=extraCat();
   if(a.length<c.lim)a.push(id);
-  else if(EXTRA&&a.length===c.lim&&!ex){a.push(id);toast('Использован экстра-голос в категории «'+c.name+'»')}
-  else{toast(`В «${c.name}» уже выбрано ${a.length}. Снимите одно блюдо, чтобы выбрать другое`);return false}
+  else if(EXTRA&&a.length===c.lim&&!ex){a.push(id);toast(t('extraUsed',{cat:c.name}))}
+  else{toast(t('limitReached',{cat:c.name,n:a.length}));return false}
   picks={...picks,[c.id]:a};
-  if(a.length===c.lim&&!$('vdlg').open){const nx=CATS[CATS.indexOf(c)+1];toast(nx?`Выбрано ${a.length} из ${c.lim}. Можно идти дальше: «${nx.name}» →`:`Выбрано ${a.length} из ${c.lim}. Это последняя категория`)}
+  if(a.length===c.lim&&!$('vdlg').open){const nx=CATS[CATS.indexOf(c)+1];toast(nx?t('fullGoNext',{n:a.length,lim:c.lim,next:nx.name}):t('fullLast',{n:a.length,lim:c.lim}))}
   return true;
 }
 function dropPick(c,id){picks={...picks,[c.id]:(picks[c.id]||[]).filter(x=>x!==id)};const v={...vars};delete v[id];vars=v}
@@ -634,7 +646,7 @@ function openVar(d){
   $('vpic').innerHTML=pic(d);$('vt').textContent=d.t;
   const big=d.vars.some(v=>v.img),cc=CATS.find(x=>x.id===d.cat).c;
   $('vdlg').classList.toggle('wide',big);$('vopts').classList.toggle('cards',big);
-  $('vopts').innerHTML=d.vars.map((v,j)=>`<button data-var="${j}" class="${mine.includes(d.id+'~'+j)?'on':''}">${big?(v.img?`<img src="img/${esc(v.img)}.webp" alt="" loading="lazy">`:`<div class="ph" style="--c1:${cc}"><span>${esc(v.t)}</span></div>`):''}<div class="vx"><b>${esc(v.t)}</b>${v.d?`<span>${esc(v.d)}</span>`:''}<span>${k[j]} ${plural(k[j],'голос','голоса','голосов')}</span></div></button>`).join('');
+  $('vopts').innerHTML=d.vars.map((v,j)=>`<button data-var="${j}" class="${mine.includes(d.id+'~'+j)?'on':''}">${big?(v.img?`<img src="img/${esc(v.img)}.webp" alt="" loading="lazy">`:`<div class="ph" style="--c1:${cc}"><span>${esc(v.t)}</span></div>`):''}<div class="vx"><b>${esc(v.t)}</b>${v.d?`<span>${esc(v.d)}</span>`:''}<span>${t('votes',{n:k[j]})}</span></div></button>`).join('');
   $('vrm').hidden=!on;if(!$('vdlg').open)$('vdlg').showModal();
 }
 function pickVar(j){
@@ -652,7 +664,7 @@ async function save(){
   while(dirty){dirty=false;
     try{const r=await fetch('/api/vote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:me,name:myName,picks,vars,custom,sent})});if(!r.ok)throw 0;
       votes={...votes,[me]:{name:myName,picks,vars,custom}}}
-    catch(e){toast('Не удалось сохранить голос, попробуйте ещё раз');break}
+    catch(e){toast(t('saveFailed'));break}
   }
   saving=false;
 }
@@ -672,7 +684,7 @@ document.addEventListener('submit',e=>{
   const c=CATS.find(x=>'cat-'+x.id===view());const t=$('sugT').value.trim();if(!c||!t)return;
   const nx=custom.reduce((m,x)=>Math.max(m,x.n+1),0);
   custom=[...custom,{n:nx,cat:c.id,t:t.slice(0,80),d:$('sugD').value.trim().slice(0,160),sub:c.subs?sub:''}];
-  save();toast('Блюдо добавлено');render();
+  save();toast(t('suggestAdded'));render();
 });
 addEventListener('hashchange',()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();q='';sub='';render();if(view().startsWith('cat-'))scrollTo(0,0)});
 $('invite').onclick=e=>{e.preventDefault();$('link').textContent=LINK;$('dlg').showModal()};
@@ -685,13 +697,16 @@ $('clist').onclick=e=>{if(e.target.closest('a'))$('cdlg').close()};
 $('cdlg').querySelector('a.btn').onclick=()=>$('cdlg').close();
 $('cnext').onclick=e=>{if($('cnext').dataset.done&&!sent){e.preventDefault();sendVote()}};
 $('vrm').onclick=()=>{const d=cur;if(d){picks={...picks,[d.cat]:(picks[d.cat]||[]).filter(x=>B(x)!==d.id)};save();render()}$('vdlg').close()};
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(LINK);toast('Ссылка скопирована')}catch(e){toast('Скопируйте ссылку вручную')}};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(LINK);toast(t('linkCopied'))}catch(e){toast(t('copyManually'))}};
 
-document.addEventListener('toggle',e=>{if(e.target.id==='otd'){otOpen=e.target.open;const sm=e.target.querySelector('summary');sm.querySelector('i').textContent=otOpen?'−':'+';const k=sm.querySelector('small');k.textContent=k.textContent.replace(/раскрыть|свернуть/,otOpen?'свернуть':'раскрыть')}},true);
+document.addEventListener('toggle',e=>{if(e.target.id==='otd'){otOpen=e.target.open;const sm=e.target.querySelector('summary');sm.querySelector('i').textContent=otOpen?'−':'+';const k=sm.querySelector('.ott');if(k)k.textContent=t(otOpen?'tapToClose':'tapToOpen')}},true);
 
+/* --- окна: при открытии фокус на самом окне, а не на первой кнопке (иначе на ней жёлтая рамка) --- */
+{const sm=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){sm.call(this);if(this.tabIndex===-1)this.focus({preventScroll:true})}}
 /* --- нижние панели: закрытие свайпом вниз и тапом мимо окна --- */
 for(const dl of document.querySelectorAll('dialog')){
-  const g=document.createElement('div');g.className='grab';g.tabIndex=-1;g.autofocus=true;dl.prepend(g);
+  const g=document.createElement('div');g.className='grab';dl.prepend(g);
+  dl.tabIndex=-1;
   dl.addEventListener('click',e=>{if(e.target!==dl)return;const r=dl.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dl.close()});
   let y0=null,dy=0,t0=0;
   dl.addEventListener('touchstart',e=>{if(dl.scrollTop>2&&!e.target.closest('.grab'))return;y0=e.touches[0].clientY;dy=0;t0=Date.now();dl.style.transition='none'},{passive:true});
@@ -724,7 +739,7 @@ async function load(){
     votes={...votes,[me]:{name:myName,picks,vars,custom}};
     if(sig===load.sig)return;load.sig=sig;
     const f=document.activeElement?.id;if(f!=='sugT'&&f!=='sugD'&&f!=='q')render();
-  }catch(e){if(!ready){const b=$('banner');b.textContent='Сервер голосования не отвечает. Попробуйте обновить страницу чуть позже.';b.hidden=false}}
+  }catch(e){if(!ready){const b=$('banner');b.textContent=t('serverDown');b.hidden=false}}
 }
 load();setInterval(load,5000);
 }

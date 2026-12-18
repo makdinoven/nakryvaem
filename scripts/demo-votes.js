@@ -14,7 +14,8 @@ const file = path.join(dataDir, 'votes.json');
 const force = process.argv.includes('--force');
 
 const ctx = { window: {} };
-vm.runInNewContext(fs.readFileSync(path.join(configDir, 'menu.js'), 'utf8'), ctx);
+const menuFile = process.env.MENU_FILE ? path.resolve(process.env.MENU_FILE) : path.join(configDir, 'menu.js');
+vm.runInNewContext(fs.readFileSync(menuFile, 'utf8'), ctx);
 const cats = ctx.window.NAKR.categories;
 
 // разбор строк меню так же, как в index.html
@@ -29,7 +30,9 @@ const menu = cats.map(c => {
 
 let seed = 7;
 const rnd = n => { seed = (seed * 16807) % 2147483647; return seed % n; };
-const names = ['Аня', 'Борис', 'Вера', 'Гоша', 'Даша', 'Егор', 'Жанна', 'Зоя', 'Игорь', 'Катя', 'Лёша', 'Маша'];
+const names = ctx.window.NAKR.lang === 'en'
+  ? ['Anna', 'Ben', 'Chloe', 'Dan', 'Emma', 'Finn', 'Grace', 'Harry', 'Ivy', 'Jack', 'Kate', 'Leo']
+  : ['Аня', 'Борис', 'Вера', 'Гоша', 'Даша', 'Егор', 'Жанна', 'Зоя', 'Игорь', 'Катя', 'Лёша', 'Маша'];
 const votes = {};
 names.forEach((name, k) => {
   const picks = {};
