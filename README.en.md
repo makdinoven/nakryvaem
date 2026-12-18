@@ -9,9 +9,9 @@ No sign-up and no dependencies: one Node.js server file and one page. Runs on Wi
 [Русская версия](README.md)
 
 <p align="center">
-  <img src="docs/screenshots/mobile-table.png" width="250" alt="Table on a phone">
-  <img src="docs/screenshots/mobile-category.png" width="250" alt="Category on a phone">
-  <img src="docs/screenshots/mobile-variants.png" width="250" alt="Choosing a dish variant">
+  <img src="docs/screenshots/en-mobile-table.png" width="250" alt="Table on a phone">
+  <img src="docs/screenshots/en-mobile-category.png" width="250" alt="Category on a phone">
+  <img src="docs/screenshots/en-mobile-details.png" width="250" alt="Dish details and who picked it">
 </p>
 
 ## Features
