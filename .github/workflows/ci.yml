@@ -14,7 +14,7 @@ jobs:
       matrix:
         node: [18, 20, 22, 24]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
@@ -25,7 +25,7 @@ jobs:
   docker:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: docker build -t nakryvaem:ci .
       - name: Smoke test
         run: |
@@ -42,7 +42,8 @@ jobs:
           for i in $(seq 1 20); do curl -fs http://127.0.0.1:8788/api/health && break; sleep 1; done
           curl -fs -X POST -H 'Content-Type: application/json' -d '{"id":"ci-guest-0099","name":"CI","picks":{}}' http://127.0.0.1:8788/api/vote
           test "$(stat -c %u:%g /tmp/nk-host/votes.db)" = "99:100"
-          docker exec nk99 ps -o user,args | grep -E '^99 +node server.js'
+          # в Node 25+ процесс называется «{node-MainThread} node server.js»
+          docker exec nk99 ps -o user,args | grep -E '^99 .*node server\.js'
           curl -fs http://127.0.0.1:8788/config.js | grep -q "lang: 'en'"
       - name: Запуск без root (--user)
         run: |
@@ -53,13 +54,13 @@ jobs:
   shell:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: shellcheck deploy/macos/install-autostart.sh deploy/macos/run-server.command deploy/linux/install.sh docker-entrypoint.sh
 
   macos:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -92,7 +93,7 @@ jobs:
   linux-installer:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Установка (свой Node.js, SQLite, локальная сеть)
         run: sudo deploy/linux/install.sh --source . --bundled-node --storage sqlite --port 8788 --lan --admin-token ci-token
       - name: Работает от своего пользователя и своего Node
