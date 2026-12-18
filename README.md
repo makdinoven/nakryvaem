@@ -2,7 +2,7 @@
 
 **Голосование гостей за меню праздничного стола.** Отправляете друзьям ссылку, каждый выбирает салаты, горячее, закуски и десерт, а нарисованный стол на главной заполняется блюдами-лидерами в реальном времени.
 
-Без регистрации, без базы данных, без зависимостей: один файл сервера на Node.js и одна страница. Запускается на домашнем ПК, Raspberry Pi, VPS или в Docker за пару минут.
+Без регистрации и без зависимостей: один файл сервера на Node.js и одна страница. Интерфейс на русском и английском. Запускается на Windows, Mac, Linux, Raspberry Pi, Unraid, CasaOS, Umbrel или в Docker за пару минут.
 
 [English version](README.en.md)
 
@@ -24,13 +24,22 @@
 - **Прозрачность.** Видно, кто за что голосовал, и есть итоговая таблица по категориям.
 - **Удобно с телефона.** Сетка в две колонки, нижняя панель «назад / все категории / дальше», окна-шторки со свайпом вниз, тёмная тема.
 - **Меню в одном файле** [`config/menu.js`](config/menu.js): чтобы заменить блюда, фото, даты и тексты, код трогать не нужно.
-- **Ничего лишнего.** Голоса хранятся в одном JSON-файле, сервер работает без npm-пакетов, есть админ-API для экспорта и сброса.
+- **Ничего лишнего.** Голоса хранятся в JSON-файле или SQLite, сервер работает без npm-пакетов, есть админ-API для экспорта и сброса.
+- **Русский и английский интерфейс,** английское меню-пример в комплекте (`MENU=en`).
 
 В комплекте готовое новогоднее меню: 9 категорий, 173 блюда и 163 варианта, больше 250 фотографий.
 
 ## Быстрый старт
 
-### Docker (рекомендуется)
+### Linux-сервер одной командой
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/makdinoven/nakryvaem/main/deploy/linux/install.sh | sudo bash -s -- --domain stol.example.com
+```
+
+Скрипт поставит службу systemd, при необходимости свой Node.js, а с `--domain` ещё и Caddy с HTTPS-сертификатом. Без домена используйте `--lan`. Обновление — та же команда. Все параметры описаны в [docs/self-hosting.md](docs/self-hosting.md#linux-одной-командой).
+
+### Docker
 
 ```bash
 docker run -d --name nakryvaem --restart unless-stopped \
@@ -62,6 +71,17 @@ npm start
 powershell -ExecutionPolicy Bypass -File deploy\windows\install-autostart.ps1
 ```
 
+### macOS
+
+Установите [Node.js](https://nodejs.org) (или `brew install node`), положите проект в домашнюю папку и дважды щёлкните `deploy/macos/run-server.command`. Фоновая служба с автозапуском (launchd):
+
+```bash
+git clone https://github.com/makdinoven/nakryvaem ~/nakryvaem
+~/nakryvaem/deploy/macos/install-autostart.sh --lan --keep-awake
+```
+
+Подробнее, в том числе про сон, брандмауэр и Gatekeeper: [docs/self-hosting.md#macos](docs/self-hosting.md#macos).
+
 **Посмотреть на заполненный стол:** `npm run demo` запишет голоса 12 вымышленных гостей (только если голосов ещё нет).
 
 ## Как дать доступ гостям
@@ -74,7 +94,9 @@ powershell -ExecutionPolicy Bypass -File deploy\windows\install-autostart.ps1
 | Caddy / nginx | VPS со своим доменом | [docs/self-hosting.md#обратный-прокси-caddy-или-nginx](docs/self-hosting.md#обратный-прокси-caddy-или-nginx) |
 | systemd | Linux-сервер, Raspberry Pi | [docs/self-hosting.md#linux-systemd](docs/self-hosting.md#linux-systemd) |
 | Render | облако в один клик (платный тариф с диском) | [docs/self-hosting.md#render](docs/self-hosting.md#render) |
-| Локальная сеть | все гости в одном Wi-Fi | `HOST=0.0.0.0 npm start`, затем ссылка `http://<IP-компьютера>:8787` |
+| Unraid / CasaOS / Umbrel | домашний сервер с магазином приложений | готовые шаблоны в [`deploy/`](deploy): [Unraid](docs/self-hosting.md#unraid), [CasaOS](docs/self-hosting.md#casaos-и-zimaos), [Umbrel](docs/self-hosting.md#umbrel) |
+| macOS (launchd) | Mac, который остаётся включённым | [docs/self-hosting.md#macos](docs/self-hosting.md#macos) |
+| Локальная сеть | все гости в одном Wi-Fi | `HOST=0.0.0.0 npm start`, затем ссылка `http://<IP-компьютера>:8787` (на Mac: `install-autostart.sh --lan`) |
 
 Все варианты подробно описаны в **[docs/self-hosting.md](docs/self-hosting.md)**.
 
@@ -101,7 +123,10 @@ powershell -ExecutionPolicy Bypass -File deploy\windows\install-autostart.ps1
 | `HOST` | `127.0.0.1` (в Docker `0.0.0.0`) | на каком адресе слушать |
 | `DATA_DIR` | `./data` (в Docker `/data`) | где хранить `votes.json` |
 | `CONFIG_DIR` | `./config` | где искать `menu.js` и `img/` |
+| `MENU` | `ru` | `en` — английский интерфейс и встроенное английское меню |
 | `MENU_FILE` | — | путь к меню, если оно лежит не в `CONFIG_DIR` |
+| `STORAGE` | `json` | `sqlite` — голоса в SQLite (Node.js 22.5+) |
+| `PUID` / `PGID` | `1000` | только Docker: владелец папки `/data` (на Unraid `99`/`100`) |
 | `ADMIN_TOKEN` | — | включает админ-API (см. ниже) |
 | `TRUST_PROXY` | `false` | брать IP гостя из `X-Forwarded-For` / `CF-Connecting-IP` (за прокси) |
 | `RATE_LIMIT` | `120` | сколько голосов в минуту принимать с одного IP |

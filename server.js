@@ -25,25 +25,86 @@ const TYPES = {
   '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8',
 };
 
-// ---------- хранилище ----------
+// ---------- хранилище: JSON-файл (по умолчанию) или SQLite ----------
+// Голоса всегда держатся в памяти; хранилище только сохраняет изменения.
 fs.mkdirSync(DATA_DIR, { recursive: true });
-let votes = {};
-try { votes = JSON.parse(fs.readFileSync(VOTES_FILE, 'utf8')); } catch (e) {
-  if (e.code !== 'ENOENT') { console.error('Не удалось прочитать', VOTES_FILE, '-', e.message); process.exit(1); }
+
+function jsonStore() {
+  let writing = Promise.resolve();
+  let current = {};
+  return {
+    name: `JSON (${VOTES_FILE})`,
+    load() {
+      try { return JSON.parse(fs.readFileSync(VOTES_FILE, 'utf8')); } catch (e) {
+        if (e.code === 'ENOENT') return {};
+        throw new Error(`Не удалось прочитать ${VOTES_FILE}: ${e.message}`);
+      }
+    },
+    // файл перезаписывается целиком атомарно (через .tmp и rename)
+    write(all) {
+      current = all;
+      const snapshot = JSON.stringify(current, null, 1);
+      writing = writing.then(() => new Promise(res => {
+        const tmp = VOTES_FILE + '.tmp';
+        fs.writeFile(tmp, snapshot, err => {
+          if (err) { console.error(err); return res(); }
+          fs.rename(tmp, VOTES_FILE, e => { if (e) console.error(e); res(); });
+        });
+      }));
+      return writing;
+    },
+    put(id, rec, all) { return this.write(all); },
+    del(id, all) { return this.write(all); },
+    clear() { return this.write({}); },
+    flush() { return writing; },
+  };
 }
 
-let writing = Promise.resolve();
-function persist() {
-  const snapshot = JSON.stringify(votes, null, 1);
-  writing = writing.then(() => new Promise(res => {
-    const tmp = VOTES_FILE + '.tmp';
-    fs.writeFile(tmp, snapshot, err => {
-      if (err) { console.error(err); return res(); }
-      fs.rename(tmp, VOTES_FILE, e => { if (e) console.error(e); res(); });
-    });
-  }));
-  return writing;
+function sqliteStore() {
+  let DatabaseSync;
+  // node:sqlite встроен в Node.js 22.5+; прячем предупреждение «experimental» только для него
+  const emit = process.emitWarning;
+  process.emitWarning = (w, ...a) => (String(w?.message ?? w).includes('SQLite') ? undefined : emit.call(process, w, ...a));
+  try { ({ DatabaseSync } = require('node:sqlite')); } catch {
+    throw new Error(`STORAGE=sqlite требует Node.js 22.5 или новее (сейчас ${process.version}). Обновите Node или уберите STORAGE=sqlite.`);
+  } finally { process.emitWarning = emit; }
+  const file = path.join(DATA_DIR, 'votes.db');
+  const db = new DatabaseSync(file);
+  db.exec(`PRAGMA journal_mode = WAL;
+    CREATE TABLE IF NOT EXISTS voters (id TEXT PRIMARY KEY, data TEXT NOT NULL, updated INTEGER NOT NULL);`);
+  const upsert = db.prepare('INSERT INTO voters (id, data, updated) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET data = excluded.data, updated = excluded.updated');
+  const remove = db.prepare('DELETE FROM voters WHERE id = ?');
+  return {
+    name: `SQLite (${file})`,
+    load() {
+      const count = db.prepare('SELECT COUNT(*) AS n FROM voters').get().n;
+      // переезд с JSON: если база пустая, а votes.json есть — переносим голоса
+      if (!count && fs.existsSync(VOTES_FILE)) {
+        const old = JSON.parse(fs.readFileSync(VOTES_FILE, 'utf8'));
+        db.exec('BEGIN');
+        for (const [id, rec] of Object.entries(old)) upsert.run(id, JSON.stringify(rec), rec.t || Date.now());
+        db.exec('COMMIT');
+        fs.renameSync(VOTES_FILE, VOTES_FILE + '.migrated');
+        console.log(`Перенесено ${Object.keys(old).length} голосов из votes.json в SQLite (старый файл: votes.json.migrated)`);
+      }
+      const all = {};
+      for (const r of db.prepare('SELECT id, data FROM voters').all()) {
+        try { all[r.id] = JSON.parse(r.data); } catch { console.error('Пропущена битая запись', r.id); }
+      }
+      return all;
+    },
+    put(id, rec) { upsert.run(id, JSON.stringify(rec), rec.t || Date.now()); return Promise.resolve(); },
+    del(id) { remove.run(id); return Promise.resolve(); },
+    clear() { db.exec('DELETE FROM voters'); return Promise.resolve(); },
+    flush() { try { db.close(); } catch {} return Promise.resolve(); },
+  };
 }
+
+const STORAGE = (env.STORAGE || 'json').toLowerCase();
+if (!['json', 'sqlite'].includes(STORAGE)) { console.error(`Неизвестное хранилище STORAGE=${env.STORAGE}: допустимо json или sqlite`); process.exit(1); }
+let store, votes;
+try { store = STORAGE === 'sqlite' ? sqliteStore() : jsonStore(); votes = store.load(); }
+catch (e) { console.error(e.message); process.exit(1); }
 
 const str = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
 function clean(b) {
@@ -134,7 +195,7 @@ async function handle(req, res) {
       const b = JSON.parse(await readBody(req));
       if (typeof b.id !== 'string' || !/^[\w-]{8,64}$/.test(b.id)) return send(res, 400, { error: 'bad id' });
       votes[b.id] = clean(b);
-      persist();
+      store.put(b.id, votes[b.id], votes);
       return send(res, 200, { ok: true });
     } catch { return send(res, 400, { error: 'bad request' }); }
   }
@@ -149,14 +210,14 @@ async function handle(req, res) {
       try {
         const { id } = JSON.parse(await readBody(req));
         if (!votes[id]) return send(res, 404, { error: 'no such voter' });
-        delete votes[id]; await persist();
+        delete votes[id]; await store.del(id, votes);
         return send(res, 200, { ok: true });
       } catch { return send(res, 400, { error: 'bad request' }); }
     }
     if (p === '/api/admin/reset' && req.method === 'POST') {
       const backup = path.join(DATA_DIR, `votes.backup-${Date.now()}.json`);
       fs.writeFileSync(backup, JSON.stringify(votes, null, 1));
-      votes = {}; await persist();
+      votes = {}; await store.clear();
       return send(res, 200, { ok: true, backup: path.basename(backup) });
     }
     return send(res, 404, { error: 'not found' });
@@ -166,7 +227,11 @@ async function handle(req, res) {
 
   // меню праздника: config/menu.js (или файл из MENU_FILE)
   if (p === '/config.js') {
-    const menu = env.MENU_FILE ? path.resolve(env.MENU_FILE) : path.join(CONFIG_DIR, 'menu.js');
+    // MENU=en — встроенное меню-пример на другом языке (config/examples/menu.en.js)
+    const lang = /^[a-z]{2}$/.test(env.MENU || '') && env.MENU !== 'ru' ? env.MENU : '';
+    const menu = env.MENU_FILE ? path.resolve(env.MENU_FILE)
+      : lang ? path.join(__dirname, 'config', 'examples', `menu.${lang}.js`)
+      : path.join(CONFIG_DIR, 'menu.js');
     return serveFile(res, [menu, path.join(__dirname, 'config', 'menu.js')], 'no-cache');
   }
   if (p.startsWith('/img/')) {
@@ -185,16 +250,16 @@ const server = http.createServer((req, res) => {
 if (require.main === module) {
   server.listen(PORT, HOST, () => {
     console.log(`Накрываем! слушает http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);
-    console.log(`Голоса: ${VOTES_FILE}${ADMIN_TOKEN ? ' · админ-API включён' : ''}`);
+    console.log(`Голоса: ${store.name}${ADMIN_TOKEN ? ' · админ-API включён' : ''}`);
   });
   const stop = sig => {
     console.log(`${sig}: сохраняю голоса и выключаюсь`);
     server.close();
-    persist().then(() => process.exit(0));
+    store.flush().then(() => process.exit(0));
     setTimeout(() => process.exit(0), 3000).unref();
   };
   process.on('SIGTERM', () => stop('SIGTERM'));
   process.on('SIGINT', () => stop('SIGINT'));
 }
 
-module.exports = { server };
+module.exports = { server, store };

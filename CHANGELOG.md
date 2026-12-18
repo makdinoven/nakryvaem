@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.2.0 — 2026-12-18
+
+- Английский интерфейс: все надписи в `public/i18n.js`, язык задаётся полем `lang` в меню; английское меню-пример (`MENU=en`); надписи можно переопределить через `strings`.
+- Хранилище SQLite (`STORAGE=sqlite`, встроенный `node:sqlite`) с автоматическим переездом из `votes.json`.
+- Установка на Linux одной командой: `deploy/linux/install.sh` (systemd, свой Node.js при необходимости, Caddy с HTTPS, обновление и удаление).
+- Шаблоны для Unraid, CasaOS/ZimaOS и магазин приложений Umbrel; иконка приложения.
+- Docker: `PUID`/`PGID`, папка `/data` отдаётся этому пользователю (папки хоста на Unraid, CasaOS, NAS).
+- Исправлено: при открытии окна первая кнопка подсвечивалась жёлтой рамкой.
+
+## 1.1.0 — 2026-12-18
+
+- macOS: запуск двойным щелчком (`deploy/macos/run-server.command`) и фоновая служба launchd с автозапуском (`deploy/macos/install-autostart.sh`): параметры `--lan`, `--keep-awake`, `--port`, `--admin-token`, `--status`, `--remove`.
+- CI: shellcheck и проверка установки службы на macOS.
+
 ## 1.0.0 — 2026-12-18
 
 Первый публичный релиз.

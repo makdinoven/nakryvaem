@@ -35,3 +35,97 @@ jobs:
           curl -fs -X POST -H 'Content-Type: application/json' \
             -d '{"id":"ci-guest-0001","name":"CI","picks":{"salaty":["salaty-0~0"]}}' http://127.0.0.1:8787/api/vote
           docker exec nk cat /data/votes.json | grep -q ci-guest-0001
+      - name: PUID/PGID и папка хоста, принадлежащая root (как на Unraid и CasaOS)
+        run: |
+          sudo mkdir -p /tmp/nk-host && sudo chown root:root /tmp/nk-host
+          docker run -d --name nk99 -p 8788:8787 -e PUID=99 -e PGID=100 -e MENU=en -e STORAGE=sqlite -v /tmp/nk-host:/data nakryvaem:ci
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8788/api/health && break; sleep 1; done
+          curl -fs -X POST -H 'Content-Type: application/json' -d '{"id":"ci-guest-0099","name":"CI","picks":{}}' http://127.0.0.1:8788/api/vote
+          test "$(stat -c %u:%g /tmp/nk-host/votes.db)" = "99:100"
+          docker exec nk99 ps -o user,args | grep -E '^99 +node server.js'
+          curl -fs http://127.0.0.1:8788/config.js | grep -q "lang: 'en'"
+      - name: Запуск без root (--user)
+        run: |
+          docker run -d --name nkuser --user 1000:1000 -p 8789:8787 nakryvaem:ci
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8789/api/health && break; sleep 1; done
+          curl -fs http://127.0.0.1:8789/api/health
+
+  shell:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck deploy/macos/install-autostart.sh deploy/macos/run-server.command deploy/linux/install.sh docker-entrypoint.sh
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - name: Отказ ставиться из «Рабочего стола»
+        run: |
+          mkdir -p ~/Desktop && cp -R . ~/Desktop/nk-copy
+          if ~/Desktop/nk-copy/deploy/macos/install-autostart.sh; then echo "должен был отказаться" && exit 1; fi
+      - name: Установка службы launchd
+        run: deploy/macos/install-autostart.sh --port 8790 --admin-token ci-token --keep-awake
+      - name: Сервер отвечает и переживает падение
+        run: |
+          curl -fs http://127.0.0.1:8790/api/health
+          curl -fs -X POST -H 'Content-Type: application/json' \
+            -d '{"id":"ci-mac-0001","name":"Mac","picks":{"salaty":["salaty-0~0"]}}' http://127.0.0.1:8790/api/vote
+          test "$(stat -f %Lp ~/Library/LaunchAgents/com.nakryvaem.server.plist)" = 600
+          deploy/macos/install-autostart.sh --status
+          pkill -f "node .*server.js"
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8790/api/health && break; sleep 1; done
+          curl -fs -H 'Authorization: Bearer ci-token' http://127.0.0.1:8790/api/admin/export | grep -q ci-mac-0001
+      - name: Удаление
+        run: |
+          deploy/macos/install-autostart.sh --remove
+          sleep 2
+          if curl -fs http://127.0.0.1:8790/api/health; then echo "служба не остановилась" && exit 1; fi
+          test ! -f ~/Library/LaunchAgents/com.nakryvaem.server.plist
+      - if: failure()
+        run: cat data/server.log || true
+
+  linux-installer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Установка (свой Node.js, SQLite, локальная сеть)
+        run: sudo deploy/linux/install.sh --source . --bundled-node --storage sqlite --port 8788 --lan --admin-token ci-token
+      - name: Работает от своего пользователя и своего Node
+        run: |
+          curl -fs http://127.0.0.1:8788/api/health
+          systemctl show nakryvaem -p User -p ExecStart | tee /dev/stderr | grep -q /opt/nakryvaem/node/bin/node
+          ps -o user= -C node | grep -q nakryvaem
+          curl -fs -X POST -H 'Content-Type: application/json' -d '{"id":"ci-linux-0001","name":"CI","picks":{}}' http://127.0.0.1:8788/api/vote
+          sudo test -f /var/lib/nakryvaem/votes.db
+      - name: Повторный запуск = обновление, настройки и голоса на месте
+        run: |
+          sudo deploy/linux/install.sh --source . --lang en
+          sudo grep -q '^PORT=8788' /etc/nakryvaem/nakryvaem.env
+          sudo grep -q '^STORAGE=sqlite' /etc/nakryvaem/nakryvaem.env
+          sudo grep -q '^ADMIN_TOKEN=ci-token' /etc/nakryvaem/nakryvaem.env
+          curl -fs -H 'Authorization: Bearer ci-token' http://127.0.0.1:8788/api/admin/export | grep -q ci-linux-0001
+          curl -fs http://127.0.0.1:8788/config.js | grep -q "lang: 'en'"
+      - name: HTTPS через Caddy
+        run: |
+          sudo deploy/linux/install.sh --source . --domain localhost
+          sleep 3
+          curl -fsk https://localhost/api/health
+          sudo grep -q '^HOST=127.0.0.1' /etc/nakryvaem/nakryvaem.env
+          sudo grep -q '^TRUST_PROXY=true' /etc/nakryvaem/nakryvaem.env
+      - name: Удаление
+        run: |
+          sudo deploy/linux/install.sh --uninstall
+          if systemctl is-active --quiet nakryvaem; then echo 'служба ещё работает'; exit 1; fi
+          test ! -d /opt/nakryvaem
+          sudo test -f /var/lib/nakryvaem/votes.db
+          if curl -fsk https://localhost/api/health; then echo 'сайт ещё отвечает'; exit 1; fi
+          sudo deploy/linux/install.sh --uninstall --purge
+          sudo test ! -d /var/lib/nakryvaem
+          if id nakryvaem; then echo 'пользователь не удалён'; exit 1; fi
+      - if: failure()
+        run: sudo journalctl -u nakryvaem -u caddy -n 80 --no-pager

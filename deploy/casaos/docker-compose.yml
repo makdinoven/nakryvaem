@@ -1,0 +1,85 @@
+# CasaOS / ZimaOS: «Приложения» → «+» → «Custom Install» → «Import» → вставьте этот файл.
+# CasaOS / ZimaOS: Apps → "+" → Custom Install → Import → paste this file.
+name: nakryvaem
+services:
+  nakryvaem:
+    image: ghcr.io/makdinoven/nakryvaem:latest
+    container_name: nakryvaem
+    network_mode: bridge
+    restart: unless-stopped
+    ports:
+      - target: 8787
+        published: "8787"
+        protocol: tcp
+    environment:
+      MENU: ru
+      ADMIN_TOKEN: ""
+      STORAGE: json
+      TRUST_PROXY: "false"
+      PUID: $PUID
+      PGID: $PGID
+      TZ: $TZ
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+    x-casaos:
+      envs:
+        - container: MENU
+          description:
+            en_US: "Menu and UI language: ru or en"
+            ru_RU: "Язык меню и интерфейса: ru или en"
+        - container: ADMIN_TOKEN
+          description:
+            en_US: "Admin API token (export, reset). Empty = disabled"
+            ru_RU: "Токен админ-API (экспорт, сброс). Пусто — выключено"
+        - container: STORAGE
+          description:
+            en_US: "Vote storage: json or sqlite"
+            ru_RU: "Хранилище голосов: json или sqlite"
+        - container: TRUST_PROXY
+          description:
+            en_US: "true when behind a reverse proxy or Cloudflare Tunnel"
+            ru_RU: "true, если сайт открыт через прокси или Cloudflare Tunnel"
+      ports:
+        - container: "8787"
+          description:
+            en_US: Web UI port
+            ru_RU: Порт веб-интерфейса
+      volumes:
+        - container: /data
+          description:
+            en_US: Votes
+            ru_RU: Голоса
+x-casaos:
+  id: com.github.makdinoven.nakryvaem
+  main: nakryvaem
+  index: /
+  port_map: "8787"
+  scheme: http
+  architectures:
+    - amd64
+    - arm64
+  author: makdinoven
+  developer: makdinoven
+  category: Home
+  icon: https://cdn.jsdelivr.net/gh/makdinoven/nakryvaem@main/public/img/icon.svg
+  thumbnail: https://cdn.jsdelivr.net/gh/makdinoven/nakryvaem@main/docs/screenshots/desktop-table.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/makdinoven/nakryvaem@main/docs/screenshots/desktop-table.png
+    - https://cdn.jsdelivr.net/gh/makdinoven/nakryvaem@main/docs/screenshots/mobile-category.png
+    - https://cdn.jsdelivr.net/gh/makdinoven/nakryvaem@main/docs/screenshots/desktop-results.png
+  title:
+    en_US: Nakryvaem
+    ru_RU: Накрываем!
+  tagline:
+    en_US: Guests vote on the party menu
+    ru_RU: Гости голосуют за меню праздничного стола
+  description:
+    en_US: "Send friends a link: everyone picks dishes per category, and an illustrated table fills up with the leaders in real time. No accounts, no database."
+    ru_RU: "Отправьте гостям ссылку: каждый выбирает блюда по категориям, а нарисованный стол заполняется лидерами в реальном времени. Без регистрации и базы данных."
+  tips: {}
+  version: "1.2.0"
+  website: https://github.com/makdinoven/nakryvaem
+  repo: https://github.com/makdinoven/nakryvaem
+  support: https://github.com/makdinoven/nakryvaem/issues
