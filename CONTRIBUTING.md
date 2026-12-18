@@ -16,7 +16,7 @@ npm test
 - `server.js` — HTTP-сервер без зависимостей: статика, `/config.js`, API голосов, админ-API.
 - `public/index.html` — весь интерфейс (HTML, CSS и JS в одном файле, без сборки).
 - `config/menu.js` — меню по умолчанию. Формат описан в [docs/menu.md](docs/menu.md).
-- `deploy/` — примеры для systemd, Windows, Caddy, nginx и Cloudflare Tunnel.
+- `deploy/` — примеры для systemd, Windows, macOS (launchd), Caddy, nginx и Cloudflare Tunnel.
 
 ## Правила
 

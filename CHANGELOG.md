@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0 — 2026-12-18
+
+- macOS: запуск двойным щелчком (`deploy/macos/run-server.command`) и фоновая служба launchd с автозапуском (`deploy/macos/install-autostart.sh`): параметры `--lan`, `--keep-awake`, `--port`, `--admin-token`, `--status`, `--remove`.
+- CI: shellcheck и проверка установки службы на macOS.
+
 ## 1.0.0 — 2026-12-18
 
 Первый публичный релиз.

@@ -2,7 +2,7 @@
 
 **Голосование гостей за меню праздничного стола.** Отправляете друзьям ссылку, каждый выбирает салаты, горячее, закуски и десерт, а нарисованный стол на главной заполняется блюдами-лидерами в реальном времени.
 
-Без регистрации, без базы данных, без зависимостей: один файл сервера на Node.js и одна страница. Запускается на домашнем ПК, Raspberry Pi, VPS или в Docker за пару минут.
+Без регистрации, без базы данных, без зависимостей: один файл сервера на Node.js и одна страница. Запускается на Windows, Mac, Raspberry Pi, VPS или в Docker за пару минут.
 
 [English version](README.en.md)
 
@@ -62,6 +62,17 @@ npm start
 powershell -ExecutionPolicy Bypass -File deploy\windows\install-autostart.ps1
 ```
 
+### macOS
+
+Установите [Node.js](https://nodejs.org) (или `brew install node`), положите проект в домашнюю папку и дважды щёлкните `deploy/macos/run-server.command`. Фоновая служба с автозапуском (launchd):
+
+```bash
+git clone https://github.com/makdinoven/nakryvaem ~/nakryvaem
+~/nakryvaem/deploy/macos/install-autostart.sh --lan --keep-awake
+```
+
+Подробнее, в том числе про сон, брандмауэр и Gatekeeper: [docs/self-hosting.md#macos](docs/self-hosting.md#macos).
+
 **Посмотреть на заполненный стол:** `npm run demo` запишет голоса 12 вымышленных гостей (только если голосов ещё нет).
 
 ## Как дать доступ гостям
@@ -74,7 +85,8 @@ powershell -ExecutionPolicy Bypass -File deploy\windows\install-autostart.ps1
 | Caddy / nginx | VPS со своим доменом | [docs/self-hosting.md#обратный-прокси-caddy-или-nginx](docs/self-hosting.md#обратный-прокси-caddy-или-nginx) |
 | systemd | Linux-сервер, Raspberry Pi | [docs/self-hosting.md#linux-systemd](docs/self-hosting.md#linux-systemd) |
 | Render | облако в один клик (платный тариф с диском) | [docs/self-hosting.md#render](docs/self-hosting.md#render) |
-| Локальная сеть | все гости в одном Wi-Fi | `HOST=0.0.0.0 npm start`, затем ссылка `http://<IP-компьютера>:8787` |
+| macOS (launchd) | Mac, который остаётся включённым | [docs/self-hosting.md#macos](docs/self-hosting.md#macos) |
+| Локальная сеть | все гости в одном Wi-Fi | `HOST=0.0.0.0 npm start`, затем ссылка `http://<IP-компьютера>:8787` (на Mac: `install-autostart.sh --lan`) |
 
 Все варианты подробно описаны в **[docs/self-hosting.md](docs/self-hosting.md)**.
 
