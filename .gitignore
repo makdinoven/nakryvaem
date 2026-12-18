@@ -1,0 +1,11 @@
+# голоса гостей и логи — личные данные, в репозиторий не попадают
+data/*
+!data/.gitkeep
+node_modules/
+*.log
+.env
+# своё меню и картинки можно держать в config/local (не коммитится)
+config/local/
+_local/
+.DS_Store
+Thumbs.db

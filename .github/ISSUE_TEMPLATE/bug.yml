@@ -1,0 +1,26 @@
+name: Ошибка / Bug
+description: Что-то работает не так
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Что случилось
+      description: Что вы делали, что ожидали и что получили. Скриншот очень поможет.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Устройство и браузер
+      placeholder: iPhone 13, Safari / Windows 11, Chrome
+  - type: dropdown
+    id: hosting
+    attributes:
+      label: Как запущен сервер
+      options: [Docker, Docker Compose, Node.js, Windows (run-server.cmd), systemd, Другое]
+  - type: textarea
+    id: logs
+    attributes:
+      label: Логи сервера (если есть)
+      render: text

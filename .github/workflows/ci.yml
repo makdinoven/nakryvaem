@@ -1,0 +1,37 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [18, 20, 22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: node --check server.js
+      - run: node -e "global.window={};require('./config/menu.js');if(!window.NAKR.categories.length)process.exit(1)"
+      - run: npm test
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t nakryvaem:ci .
+      - name: Smoke test
+        run: |
+          docker run -d --name nk -p 8787:8787 nakryvaem:ci
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8787/api/health && break; sleep 1; done
+          curl -fs http://127.0.0.1:8787/ | grep -q config.js
+          curl -fs -X POST -H 'Content-Type: application/json' \
+            -d '{"id":"ci-guest-0001","name":"CI","picks":{"salaty":["salaty-0~0"]}}' http://127.0.0.1:8787/api/vote
+          docker exec nk cat /data/votes.json | grep -q ci-guest-0001

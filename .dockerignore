@@ -1,0 +1,10 @@
+.git
+.github
+data
+docs
+test
+deploy
+_local
+node_modules
+*.md
+!README.md

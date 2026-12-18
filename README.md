@@ -1,0 +1,144 @@
+# Накрываем! 🎄
+
+**Голосование гостей за меню праздничного стола.** Отправляете друзьям ссылку, каждый выбирает салаты, горячее, закуски и десерт, а нарисованный стол на главной заполняется блюдами-лидерами в реальном времени.
+
+Без регистрации, без базы данных, без зависимостей: один файл сервера на Node.js и одна страница. Запускается на домашнем ПК, Raspberry Pi, VPS или в Docker за пару минут.
+
+[English version](README.en.md)
+
+<p align="center">
+  <img src="docs/screenshots/mobile-table.png" width="250" alt="Стол на телефоне">
+  <img src="docs/screenshots/mobile-category.png" width="250" alt="Категория на телефоне">
+  <img src="docs/screenshots/mobile-variants.png" width="250" alt="Выбор варианта блюда">
+</p>
+<p align="center">
+  <img src="docs/screenshots/desktop-table.png" width="760" alt="Стол на компьютере">
+</p>
+
+## Возможности
+
+- **Живой стол.** Лидеры каждой категории сразу появляются на нарисованном столе, рядом с каждым блюдом виден счётчик голосов.
+- **Категории со своими лимитами.** Например, на стол встанут 3 салата, а выбрать можно до 4. Плюс один экстра-голос в любую категорию.
+- **Варианты блюд:** «Оливье с курицей / с говядиной / с сёмгой», у каждого варианта может быть своё фото.
+- **Гости предлагают свои блюда,** и за них тоже можно голосовать.
+- **Прозрачность.** Видно, кто за что голосовал, и есть итоговая таблица по категориям.
+- **Удобно с телефона.** Сетка в две колонки, нижняя панель «назад / все категории / дальше», окна-шторки со свайпом вниз, тёмная тема.
+- **Меню в одном файле** [`config/menu.js`](config/menu.js): чтобы заменить блюда, фото, даты и тексты, код трогать не нужно.
+- **Ничего лишнего.** Голоса хранятся в одном JSON-файле, сервер работает без npm-пакетов, есть админ-API для экспорта и сброса.
+
+В комплекте готовое новогоднее меню: 9 категорий, 173 блюда и 163 варианта, больше 250 фотографий.
+
+## Быстрый старт
+
+### Docker (рекомендуется)
+
+```bash
+docker run -d --name nakryvaem --restart unless-stopped \
+  -p 8787:8787 -v nakryvaem-data:/data \
+  ghcr.io/makdinoven/nakryvaem:latest
+```
+
+Откройте http://localhost:8787. Вариант через Docker Compose:
+
+```bash
+git clone https://github.com/makdinoven/nakryvaem && cd nakryvaem
+docker compose up -d
+```
+
+### Node.js
+
+Нужен Node.js 18 или новее.
+
+```bash
+git clone https://github.com/makdinoven/nakryvaem && cd nakryvaem
+npm start
+```
+
+### Windows: просто дважды щёлкнуть
+
+Установите [Node.js](https://nodejs.org), скачайте репозиторий (Code → Download ZIP) и запустите `deploy\windows\run-server.cmd`. Чтобы сервер стартовал вместе с Windows:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File deploy\windows\install-autostart.ps1
+```
+
+**Посмотреть на заполненный стол:** `npm run demo` запишет голоса 12 вымышленных гостей (только если голосов ещё нет).
+
+## Как дать доступ гостям
+
+По умолчанию сервер слушает только `127.0.0.1`. Есть несколько способов открыть его гостям:
+
+| Способ | Когда подходит | Инструкция |
+|---|---|---|
+| Cloudflare Tunnel | домашний ПК без белого IP, бесплатно, HTTPS из коробки | [docs/self-hosting.md#cloudflare-tunnel](docs/self-hosting.md#cloudflare-tunnel) |
+| Caddy / nginx | VPS со своим доменом | [docs/self-hosting.md#обратный-прокси-caddy-или-nginx](docs/self-hosting.md#обратный-прокси-caddy-или-nginx) |
+| systemd | Linux-сервер, Raspberry Pi | [docs/self-hosting.md#linux-systemd](docs/self-hosting.md#linux-systemd) |
+| Render | облако в один клик (платный тариф с диском) | [docs/self-hosting.md#render](docs/self-hosting.md#render) |
+| Локальная сеть | все гости в одном Wi-Fi | `HOST=0.0.0.0 npm start`, затем ссылка `http://<IP-компьютера>:8787` |
+
+Все варианты подробно описаны в **[docs/self-hosting.md](docs/self-hosting.md)**.
+
+## Своё меню
+
+Блюда, категории, фото, дата и тексты лежат в [`config/menu.js`](config/menu.js). Формат простой, по строке на блюдо:
+
+```js
+{id:'salaty', name:'Салаты', places:3, c:'#f6d38a', blurb:'Выберите до 4, на стол встанут 3.', rows:`
+0|Оливье|
++С колбасой|Картофель, морковь, горошек, колбаса, майонез
++С курицей|Куриное филе, картофель, горошек, майонез
+|Греческий салат|Томаты, огурец, фета, маслины
+`},
+```
+
+Свои фотографии кладите в `config/img/`. Всё о формате читайте в **[docs/menu.md](docs/menu.md)**.
+
+## Настройки
+
+| Переменная | По умолчанию | Что делает |
+|---|---|---|
+| `PORT` | `8787` | порт |
+| `HOST` | `127.0.0.1` (в Docker `0.0.0.0`) | на каком адресе слушать |
+| `DATA_DIR` | `./data` (в Docker `/data`) | где хранить `votes.json` |
+| `CONFIG_DIR` | `./config` | где искать `menu.js` и `img/` |
+| `MENU_FILE` | — | путь к меню, если оно лежит не в `CONFIG_DIR` |
+| `ADMIN_TOKEN` | — | включает админ-API (см. ниже) |
+| `TRUST_PROXY` | `false` | брать IP гостя из `X-Forwarded-For` / `CF-Connecting-IP` (за прокси) |
+| `RATE_LIMIT` | `120` | сколько голосов в минуту принимать с одного IP |
+
+## Админ-API
+
+Работает, только если задан `ADMIN_TOKEN`:
+
+```bash
+T=ваш-токен
+curl -H "Authorization: Bearer $T" https://stol.example.com/api/admin/export -o votes.json   # скачать все голоса
+curl -X POST -H "Authorization: Bearer $T" -d '{"id":"<id гостя>"}' https://stol.example.com/api/admin/remove  # удалить голос
+curl -X POST -H "Authorization: Bearer $T" https://stol.example.com/api/admin/reset          # начать заново (с бэкапом)
+```
+
+Id гостей видны в `votes.json`.
+
+## Приватность и безопасность
+
+- Регистрации нет. Гость вводит только имя, а его id хранится в `localStorage` браузера.
+- **Имена и голоса видят все, у кого есть ссылка.** Это сделано специально: такое голосование для своих.
+- Голосовать от чужого имени технически возможно, ведь паролей нет. Не используйте этот проект для голосований, где это важно.
+- Голоса хранятся только на вашем сервере, в `data/votes.json`. Внешних сервисов нет, кроме шрифтов Google Fonts.
+
+Об уязвимостях пишите по инструкции из [SECURITY.md](SECURITY.md).
+
+## Разработка
+
+```bash
+npm run dev     # сервер с перезапуском при изменениях
+npm test        # тесты (node:test, без зависимостей)
+```
+
+Весь интерфейс находится в `public/index.html` (HTML, CSS и JS без сборки), сервер в `server.js`. Как предложить изменения, описано в [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Лицензия
+
+[MIT](LICENSE): код и изображения можно свободно использовать, менять и распространять, в том числе в коммерческих проектах, сохранив уведомление об авторских правах.
+
+Фотографии блюд и иллюстрации стола сгенерированы нейросетью (OpenAI) и распространяются на тех же условиях. Шрифты Unbounded и Manrope подключаются с Google Fonts по лицензии SIL Open Font License, подробнее в [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

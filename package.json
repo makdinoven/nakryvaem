@@ -1,0 +1,18 @@
+{
+  "name": "nakryvaem",
+  "version": "1.0.0",
+  "description": "Голосование гостей за меню праздничного стола: каждый выбирает блюда, а нарисованный стол заполняется лидерами.",
+  "license": "MIT",
+  "private": true,
+  "main": "server.js",
+  "bin": { "nakryvaem": "server.js" },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test",
+    "demo": "node scripts/demo-votes.js"
+  },
+  "engines": { "node": ">=18" },
+  "repository": { "type": "git", "url": "git+https://github.com/makdinoven/nakryvaem.git" },
+  "keywords": ["vote", "poll", "party", "menu", "self-hosted", "new-year"]
+}

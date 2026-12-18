@@ -1,0 +1,6 @@
+# Caddy сам получит HTTPS-сертификат Let's Encrypt.
+# Замените stol.example.com на свой домен (A-запись должна смотреть на сервер).
+stol.example.com {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8787
+}

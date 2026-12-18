@@ -1,0 +1,17 @@
+# Render Blueprint: https://render.com/deploy?repo=https://github.com/makdinoven/nakryvaem
+# Диск нужен, чтобы голоса не пропадали при перезапуске (диски есть только на платных тарифах).
+services:
+  - type: web
+    name: nakryvaem
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/health
+    envVars:
+      - key: TRUST_PROXY
+        value: "true"
+      - key: ADMIN_TOKEN
+        generateValue: true
+    disk:
+      name: nakryvaem-data
+      mountPath: /data
+      sizeGB: 1

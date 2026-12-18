@@ -1,0 +1,32 @@
+# Установка (Linux с systemd):
+#   sudo useradd --system --home /opt/nakryvaem --shell /usr/sbin/nologin nakryvaem
+#   sudo git clone https://github.com/makdinoven/nakryvaem /opt/nakryvaem
+#   sudo mkdir -p /var/lib/nakryvaem && sudo chown nakryvaem: /var/lib/nakryvaem
+#   sudo cp /opt/nakryvaem/deploy/systemd/nakryvaem.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now nakryvaem
+[Unit]
+Description=Nakryvaem — голосование за праздничное меню
+After=network.target
+
+[Service]
+Type=simple
+User=nakryvaem
+WorkingDirectory=/opt/nakryvaem
+ExecStart=/usr/bin/env node /opt/nakryvaem/server.js
+Environment=HOST=127.0.0.1
+Environment=PORT=8787
+Environment=DATA_DIR=/var/lib/nakryvaem
+Environment=TRUST_PROXY=true
+# Environment=ADMIN_TOKEN=поменяйте-меня
+Restart=always
+RestartSec=3
+
+# песочница
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/nakryvaem
+
+[Install]
+WantedBy=multi-user.target
